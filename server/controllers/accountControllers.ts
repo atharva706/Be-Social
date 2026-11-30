@@ -1,7 +1,7 @@
-import { response, Response } from "express";
+import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import { Account } from '../models/Account.js'
-import zernio from "../config/Zernio.js";
+import getZernio from "../config/Zernio.js";
 
 // get all accounts
 // GET /api/accounts 
@@ -16,13 +16,13 @@ export const getAccounts = async (req: AuthRequest, res: Response): Promise<void
 }
 
 // add account
-// POST /api/account
+// POST /api/accounts
 
 export const addAccount = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { platform, handle, avatarUrl } = req.body;
 
-        const account = await Account.create({ user: req.user._id })
+        const account = await Account.create({ user: req.user._id, platform, handle, avatarUrl })
 
         res.status(201).json(account);
 
@@ -45,6 +45,7 @@ export const disconnectAccount = async (req: AuthRequest, res: Response): Promis
 
         if (account.zernioAccountId) {
             try {
+                const zernio = getZernio();
                 await zernio.accounts.deleteAccount({ path: { accountId: account.zernioAccountId } })
             } catch (error: any) {
                 res.status(500).json({ message: error?.response?.data?.message || error?.message });
@@ -52,7 +53,7 @@ export const disconnectAccount = async (req: AuthRequest, res: Response): Promis
             }
         }
         await account.deleteOne()
-        response.json({ message: "Account disconnected successfully buddy" })
+        res.json({ message: "Account disconnected successfully" })
 
     } catch (error: any) {
         res.status(500).json({ message: error?.message || "Server error" })

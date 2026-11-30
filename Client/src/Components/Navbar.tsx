@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "lucide-react";
 import logo from '../assets/logo.png'
+import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
-    const { user } = { user: false };
+    const { user } = useAuth();
 
     return (
         <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-100">
@@ -33,7 +34,7 @@ export default function Navbar() {
                         <Link to="/login" className="text-sm text-slate-600 hover:text-slate-900 hidden sm:block">
                             Sign In
                         </Link>
-                        <Link to="/login" className="flex items-center gap-1.5 text-sm bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-full shadow-sm hover:shadow-indigo-200 hover:shadow-md">
+                        <Link to="/signup" className="flex items-center gap-1.5 text-sm bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-full shadow-sm hover:shadow-indigo-200 hover:shadow-md">
                             Get Started <ArrowRightIcon className="size-3.5" />
                         </Link>
                     </div>

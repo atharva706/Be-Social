@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
-import React, { useState } from "react";
+import { useState } from "react";
 import { MenuIcon } from "lucide-react";
 
 const pagetiteles : Record<string , string> = {
@@ -11,12 +11,12 @@ const pagetiteles : Record<string , string> = {
 }
 
 const Layout = () => {
-
   const location = useLocation()
 
   const title = pagetiteles[location.pathname] || "Social AI"
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
     <div className="flex h-screen bg-slate-50">
       {/* Mobile Overlay */}

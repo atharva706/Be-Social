@@ -26,7 +26,7 @@ export default function CTA() {
                         <p className="mt-6 text-gray-500 max-w-lg mx-auto  text-lg">Join thousands of creators and marketers who trust Scheduler to grow their audience on autopilot.</p>
 
                         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-                            <Link to="/login" className="bg-indigo-500 text-white rounded-full font-semibold hover:bg-indigo-600 hover:shadow-[0_8px_24px_rgba(99,102,241,0.35)] inline-flex items-center gap-2 text-[15px] px-10 py-4 w-full sm:w-auto justify-center">
+                            <Link to="/signup" className="bg-indigo-500 text-white rounded-full font-semibold hover:bg-indigo-600 hover:shadow-[0_8px_24px_rgba(99,102,241,0.35)] inline-flex items-center gap-2 text-[15px] px-10 py-4 w-full sm:w-auto justify-center">
                                 Get Started Free <ArrowRightIcon className="size-4" />
                             </Link>
                             <a href="#pricing" className="bg-transparent text-[#333] border-[1.5px] border-black/10 rounded-full font-medium hover:bg-black/5 hover:border-black/20 inline-flex items-center gap-2 text-[15px] px-10 py-4 w-full sm:w-auto justify-center">

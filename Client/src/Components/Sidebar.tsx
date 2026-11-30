@@ -8,6 +8,7 @@ import {
   Wand2Icon,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Sidebar = ({
   isOpen,
@@ -25,15 +26,7 @@ const Sidebar = ({
 
   const location = useLocation();
 
-  const { logout, user } = {
-    logout: () => {
-      window.location.href = "/";
-    },
-    user: {
-      name: "John Doe",
-      email: "coolkarni@gmail.com",
-    },
-  };
+  const { logout, user } = useAuth()
   return (
     <div
       className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col h-full transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 ${

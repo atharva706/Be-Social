@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { dummyAccountsData, PLATFORMS } from "../assets/assets";
 import { PlusIcon } from "lucide-react";
 import AccountList from "../Components/AccountList";
 import PlatformPickerModal from "../Components/PlatformPickerModal";
+import toast from "react-hot-toast";
+import api from "../api/axios";
 
 const Accounts = () => {
   const [accounts, setAccounts] = useState<any[]>([]);
@@ -14,25 +15,81 @@ const Accounts = () => {
     platform?: String | null,
     successMsg?: String,
   ) => {
-    setAccounts(dummyAccountsData);
-    console.log(isSync, platform, successMsg);
+    try {
+      if (isSync) {
+        const label = platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : "Social Media";
+        toast.loading(`Syncing ${label} account...`, { id: "sync" })
+      }
+      const { data } = await api.get("/api/accounts");
+      setAccounts(data)
+      if (isSync) {
+        const label = platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : "Social Media";
+        const handle = successMsg ? ` ${successMsg}` : "";
+        toast.success(`${label}${handle} connected!`, { id: "sync" })
+      }
+    } catch (error: any) {
+      toast.dismiss("sync");
+      toast.error(error?.response?.data?.message || error?.message || "Failed to load accounts");
+    }
   };
 
   useEffect(() => {
-    fetchAccounts();
+    const run = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const connectedPlatform = params.get("connected");
+      const connectedUserName = params.get("username");
+
+      const syncNeeded = params.get("sync") === "true";
+      const errorMsg = params.get("error");
+
+      window.history.replaceState({}, document.title, window.location.pathname)
+
+      if (connectedPlatform) {
+        const label = connectedPlatform.charAt(0).toUpperCase() + connectedPlatform.slice(1);
+        const handle = connectedUserName ? `(@${connectedUserName})` : "";
+        toast.loading(`Syncing ${label} account...`, { id: "sync" });
+        try {
+          await api.get("/api/oauth/sync");
+        } catch (error: any) {
+          toast.dismiss("sync");
+          toast.error(error?.response?.data?.message || error?.message || "Sync failed");
+          return;
+        }
+        fetchAccounts(true, connectedPlatform, `${label}${handle} connected!`);
+      }
+      else if (errorMsg) {
+        toast.error(`Connected failed: ${decodeURIComponent(errorMsg)}`)
+        fetchAccounts()
+      } else if (syncNeeded) {
+        fetchAccounts(true, null, "Accounts synced!")
+      }
+      else {
+        fetchAccounts()
+      }
+    };
+
+    run();
   }, []);
 
   const handleConnect = async (platformId: string) => {
     setConnecting(platformId);
-    setTimeout(() => {
-      setConnecting(null);
-      setAccounts((prev) => [...prev, dummyAccountsData[0]]);
-      setShowPlatformPicker(false);
-    }, 1000);
+    try {
+      const { data } = await api.get(`/api/oauth/${platformId}/url`)
+      window.location.href = data.url
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message || `Failed to connect ${platformId}`)
+      setConnecting(null)
+    }
   };
 
   const handleDisconnect = async (accountId: string) => {
-    setAccounts(accounts.filter((a) => a._id !== accountId));
+    try {
+      await api.delete(`/api/accounts/${accountId}`)
+      toast.success("Account disconnected")
+      await fetchAccounts()
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message || `Failed to disconnect`)
+    }
   };
 
   const connectedIds = accounts.map((a) => a.platform);
@@ -44,7 +101,7 @@ const Accounts = () => {
         <div>
           <h2 className="text-xl text-slate-900">Connected Accounts</h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            {accounts.length} of {PLATFORMS.length} platforms connected
+            {accounts.length}  platforms connected
           </p>
         </div>
 

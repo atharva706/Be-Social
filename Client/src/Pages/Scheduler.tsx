@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { dummyPostsData, PLATFORMS } from "../assets/assets";
+import { PLATFORMS } from "../assets/assets";
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
@@ -8,25 +8,48 @@ import {
   SendIcon,
   XIcon,
 } from "lucide-react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
+import { useAuth } from "../context/AuthContext";
 
 const Scheduler = () => {
+  const { isLoading: authLoading, isAuthenticated } = useAuth();
   const [posts, setPosts] = useState<any[]>([]);
   const [content, setContent] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [scheduledDate, setScheduledDate] = useState("");
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [mediaPreviewUrl, setMediaPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (!mediaFile) {
+      setMediaPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(mediaFile);
+    setMediaPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [mediaFile]);
+
   const fetchPosts = async () => {
-    setPosts(dummyPostsData);
+    try {
+      const { data } = await api.get("/api/posts");
+      setPosts(data);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error.message);
+    }
   };
 
   useEffect(() => {
+    // Wait until AuthContext has restored the session
+    if (authLoading || !isAuthenticated) return;
+
     (async () => await fetchPosts())();
-    const interval = setInterval(async () => fetchPosts(), 1000);
+    const interval = setInterval(() => fetchPosts(), 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, [authLoading, isAuthenticated]);
 
   const scheduled = posts.filter((p) => p.status === "scheduled");
   const published = posts.filter((p) => p.status === "published");
@@ -38,11 +61,55 @@ const Scheduler = () => {
 
   const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (selectedPlatforms.length === 0) {
+      toast.error("Select at least one platform");
+      return;
+    }
+    if (!scheduledDate || !scheduledTime) {
+      toast.error("Select date and time");
+      return;
+    }
+
+    if (selectedPlatforms.includes('instagram') && !mediaFile) {
+      toast.error("Instagram requires an image or video");
+      return;
+    }
+
+    const parsedDate = new Date(`${scheduledDate}T${scheduledTime}`);
+    if (isNaN(parsedDate.getTime())) {
+      toast.error("Invalid date or time");
+      return;
+    }
+    const scheduledFor = parsedDate.toISOString();
+
+    const formData = new FormData();
+    formData.append("content", content);
+    formData.append("scheduledFor", scheduledFor);
+    formData.append("status", "scheduled");
+    formData.append("platforms", JSON.stringify(selectedPlatforms));
+
+    if (mediaFile) formData.append("media", mediaFile);
+
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      await api.post("/api/posts", formData);
+
+      toast.success("Post scheduled!");
+
+      setContent("");
+      setScheduledDate("");
+      setScheduledTime("");
+      setSelectedPlatforms([]);
+      setMediaFile(null);
+      await fetchPosts();
+    } catch (error : any) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
       setLoading(false);
-      setPosts((prev) => [...prev, dummyPostsData[0]]);
-    }, 1000);
+    }
+
   };
 
   return (
@@ -67,16 +134,14 @@ const Scheduler = () => {
                 {PLATFORMS.map((p) => {
                   const active = selectedPlatforms.includes(p.id);
                   return (
-                    <>
-                      <button
-                        onClick={() => togglePlatform(p.id)}
-                        key={p.id}
-                        type="button"
-                        className={`flex items-center gap-1.5 p-3 rounded-md border transition-all duration-150 ${active ? "bg-indigo-50 border-indigo-300 text-indigo-500 scale-105" : "border-slate-200 text-slate-500 hover:border-slate-300"}`}
-                      >
-                        <p.icon className="size-4.5" />
-                      </button>
-                    </>
+                    <button
+                      key={p.id}
+                      onClick={() => togglePlatform(p.id)}
+                      type="button"
+                      className={`flex items-center gap-1.5 p-3 rounded-md border transition-all duration-150 ${active ? "bg-indigo-50 border-indigo-300 text-indigo-500 scale-105" : "border-slate-200 text-slate-500 hover:border-slate-300"}`}
+                    >
+                      <p.icon className="size-4.5" />
+                    </button>
                   );
                 })}
               </div>
@@ -112,18 +177,19 @@ const Scheduler = () => {
                 Media (optional)
               </label>
 
-              {mediaFile ? (
+              {mediaFile && mediaPreviewUrl ? (
                 <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
                   {mediaFile.type.startsWith("image/") ? (
                     <img
-                      src={URL.createObjectURL(mediaFile)}
+                      src={mediaPreviewUrl}
                       alt="preview"
                       className="w-full h-40 object-cover"
                     />
                   ) : (
                     <video
-                      src={URL.createObjectURL(mediaFile)}
-                      className="w-full h-40 object-cover controls"
+                      src={mediaPreviewUrl}
+                      controls
+                      className="w-full h-40 object-cover"
                     />
                   )}
                   <button
@@ -201,11 +267,8 @@ const Scheduler = () => {
             >
               {loading ? (
                 <>
-                  <div>
-                    <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin">
-                      Scheduling...
-                    </div>
-                  </div>
+                  <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Scheduling...</span>
                 </>
               ) : (
                 <>
