@@ -6,6 +6,6 @@ const accountRouter = express.Router();
 
 accountRouter.get('/' ,protect, getAccounts)
 accountRouter.post('/' ,protect, addAccount)
-accountRouter.delete('/' ,protect, disconnectAccount)
+accountRouter.delete('/:id' ,protect, disconnectAccount)
 
 export default accountRouter;

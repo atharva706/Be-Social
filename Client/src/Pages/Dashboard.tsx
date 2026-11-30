@@ -7,13 +7,11 @@ import {
   TrendingUpIcon,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import {
-  dummyAccountsData,
-  dummyActivityData,
-  dummyPostsData,
-} from "../assets/assets";
+import api from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 
 function Dashboard() {
+  const { isLoading: authLoading, isAuthenticated } = useAuth();
   const [stats, setStats] = useState({
     scheduled: 0,
     published: 0,
@@ -45,28 +43,26 @@ function Dashboard() {
   ];
 
   useEffect(() => {
+    if (authLoading || !isAuthenticated) return;
+
     const fetchDashboardData = async () => {
       try {
-        const [postRes, acccountRes, activityRes] = [
-          { data: dummyPostsData },
-          { data: dummyAccountsData },
-          { data: dummyActivityData },
-        ];
+        const [postRes, acccountRes, activityRes] = await Promise.all([api.get("/api/posts"), api.get("/api/accounts"), api.get("/api/activity")])
         const posts = postRes.data
 
         setStats({
-          scheduled : posts.filter((p:any)=> p.status === 'scheduled').length,
-          published : posts.filter((p:any)=> p.status === 'published').length,
-          connectedAccounts : acccountRes.data.filter((p:any)=> p.status === 'connected').length
+          scheduled: posts.filter((p: any) => p.status === 'scheduled').length,
+          published: posts.filter((p: any) => p.status === 'published').length,
+          connectedAccounts: acccountRes.data.filter((p: any) => p.status === 'connected').length
         })
         setActivities(activityRes.data)
-      } catch (error : any) {
+      } catch (error: any) {
         console.log(error)
       }
     };
 
     fetchDashboardData();
-  }, []);
+  }, [authLoading, isAuthenticated]);
   return (
     <div className="space-y-8">
       {/* Welcome Bar*/}

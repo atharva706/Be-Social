@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import zernio from "../config/Zernio.js";
+import getZernio from "../config/Zernio.js";
 import { User } from "../models/User.js";
 import { Account } from "../models/Account.js";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
@@ -7,12 +7,13 @@ import { AuthRequest } from "../middlewares/authMiddleware.js";
 // Helper to ensure user has a Zernio Profile
 const getOrCreateZernioProfile = async (user: any): Promise<string> => {
     try {
+        const zernio = getZernio();
         const result = await zernio.profiles.listProfiles();
         const data = result.data as any;
         const profiles: any[] = Array.isArray(data) ? data : data?.profiles || data?.data || [];
 
         if (profiles.length > 0) {
-            const pid = profiles[0]._id || profiles[0]._id
+            const pid = profiles[0]._id || profiles[0].id
             await User.findByIdAndUpdate(user._id, { zernioProfileId: pid })
             return pid;
         }
@@ -22,7 +23,7 @@ const getOrCreateZernioProfile = async (user: any): Promise<string> => {
         })
 
         const craeted = (createResult.data as any)?.profile || createResult.data;
-        const pid = craeted?._id || craeted?._id
+        const pid = craeted?._id || craeted?.id
 
         if (!pid) {
             throw new Error("Failed to create Zernio profile -no ID returned")
@@ -41,12 +42,14 @@ const getOrCreateZernioProfile = async (user: any): Promise<string> => {
 
 export const generateAuthUrl = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
+        console.log("ZERNIO_API_KEY at runtime:", process.env.ZERNIO_API_KEY ? `${process.env.ZERNIO_API_KEY.slice(0, 10)}...` : "MISSING");
         const { platform } = req.params;
         const profileId = await getOrCreateZernioProfile(req.user);
 
-        const origin = req.headers.origin;
+        const origin = req.headers.origin || process.env.CLIENT_URL;
         const redirectUrl = `${origin}/accounts`;
 
+        const zernio = getZernio();
         const result = await zernio.connect.getConnectUrl({
             path: { platform: platform as any },
             query: {
@@ -79,6 +82,7 @@ export const generateAuthUrl = async (req: AuthRequest, res: Response): Promise<
 export const syncAccounts = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const profileId = await getOrCreateZernioProfile(req.user)
+        const zernio = getZernio();
         const result = await zernio.accounts.listAccounts({
             query: { profileId } as any
         })

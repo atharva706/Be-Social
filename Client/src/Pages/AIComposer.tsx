@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  dummyAccountsData,
-  dummyGenerationData,
-  PLATFORMS,
-} from "../assets/assets";
+import { PLATFORMS } from "../assets/assets";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -14,41 +10,154 @@ import {
   Wand2Icon,
   XIcon,
 } from "lucide-react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
+import { useAuth } from "../context/AuthContext";
+
+interface Generation {
+  _id: string;
+  prompt: string;
+  content: string;
+  mediaUrl?: string;
+  mediaType?: "image" | "video";
+  tone?: string;
+  createdAt: string;
+}
+
+const getErrorMessage = (error: unknown, fallback: string) => {
+  if (typeof error === "object" && error !== null) {
+    const err = error as {
+      response?: { data?: { message?: string } };
+      message?: string;
+    };
+    return err.response?.data?.message || err.message || fallback;
+  }
+  return fallback;
+};
 
 const AIComposer = () => {
+  const { isLoading: authLoading, isAuthenticated } = useAuth();
   const [prompt, setPrompt] = useState("");
   const [tone, setTone] = useState("Professional");
   const [generateImage, setGenereteImage] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [generations, setGenerations] = useState<any[]>([]);
+  const [generations, setGenerations] = useState<Generation[]>([]);
 
   // scheduling state
-  const [activeScheduler, setActiveScheduler] = useState<any>(null);
+  const [activeScheduler, setActiveScheduler] = useState<Generation | null>(null);
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [scheduling, setScheduling] = useState(false);
 
-  const fetchGenerations = async () => {
-    setGenerations(dummyGenerationData);
+  const openScheduler = (generation: Generation) => {
+    setSelectedPlatforms([]);
+    setScheduledDate("");
+    setScheduledTime("");
+    setActiveScheduler(generation);
   };
 
   useEffect(() => {
-    fetchGenerations();
-  }, []);
+    if (authLoading || !isAuthenticated) return;
+    let cancelled = false;
+
+    const loadGenerations = async () => {
+      try {
+        const { data } = await api.get("/api/posts/generations");
+        if (!cancelled) {
+          setGenerations(data);
+        }
+      } catch (error: unknown) {
+        if (!cancelled) {
+          toast.error(getErrorMessage(error, "Failed to load generations"));
+        }
+      }
+    };
+
+    void loadGenerations();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, isAuthenticated]);
 
   const handleSchedule = async () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-    }, 2000);
+    if (!activeScheduler) return;
+
+    if (selectedPlatforms.length === 0) {
+      toast.error("Select at least one platform");
+      return;
+    }
+
+    if (!scheduledDate || !scheduledTime) {
+      toast.error("Select date and time");
+      return;
+    }
+
+    if (selectedPlatforms.includes("instagram") && !activeScheduler.mediaUrl) {
+      toast.error("Instagram requires an image or video");
+      return;
+    }
+
+    const parsedDate = new Date(`${scheduledDate}T${scheduledTime}`);
+    if (isNaN(parsedDate.getTime())) {
+      toast.error("Invalid date or time");
+      return;
+    }
+    const scheduledFor = parsedDate.toISOString();
+
+    setScheduling(true);
+    try {
+      await api.post("/api/posts", {
+        content: activeScheduler.content,
+        mediaUrl: activeScheduler.mediaUrl || undefined,
+        mediaType: activeScheduler.mediaUrl ? activeScheduler.mediaType : undefined,
+        platforms: selectedPlatforms,
+        scheduledFor,
+        status: "scheduled",
+      });
+
+      toast.success("AI post scheduled!");
+
+      setScheduledDate("");
+      setScheduledTime("");
+      setSelectedPlatforms([]);
+      setActiveScheduler(null);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to schedule"));
+    } finally {
+      setScheduling(false);
+    }
   };
 
   const handleGenerate = async () => {
+    if (!prompt.trim()) {
+      toast.error("Please enter a prompt");
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      const { data } = await api.post(
+        "/api/posts/generate",
+        {
+          prompt,
+          tone,
+          generateImage,
+        },
+        { timeout: 50000 }
+      );
+      setGenerations([data, ...generations]);
+      openScheduler(data);
+      if (generateImage && !data.mediaUrl) {
+        toast(data.imageError || "Post generated, but AI image could not be created.", { icon: "⚠️" });
+      } else {
+        toast.success("Content generated!");
+      }
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to generate content"));
+    } finally {
       setLoading(false);
-    }, 2000);
+    }
   };
 
   const tones = ["Professional", "Creative", "Funny", "Minimalist", "Excited"];
@@ -73,6 +182,7 @@ const AIComposer = () => {
 
           <div className="absolute bottom-4 right-2.5 items-center gap-3 text-sm flex">
             <button
+              type="button"
               onClick={() => {
                 setGenereteImage(!generateImage);
               }}
@@ -90,7 +200,9 @@ const AIComposer = () => {
             </button>
 
             <button
-              className="text-white flex items-center gap-2 bg-black px-4 py-1.5 border rounded-xl"
+              type="button"
+              disabled={loading}
+              className="text-white flex items-center gap-2 bg-black px-4 py-1.5 border rounded-xl disabled:opacity-60 cursor-pointer"
               onClick={handleGenerate}
             >
               {loading ? (
@@ -111,6 +223,7 @@ const AIComposer = () => {
         <div className="flex flex-wrap justify-center gap-2">
           {tones.map((t) => (
             <button
+              type="button"
               key={t}
               onClick={() => setTone(t)}
               className={`px-4 py-1.5 rounded-full text-sm transition-all border ${tone === t ? "bg-indigo-500 border-indigo-500 text-white" : "bg-white border-slate-200 text-slate-500 hover:border-slate-300"}`}
@@ -163,7 +276,8 @@ const AIComposer = () => {
                 )}
                 <div className="flex items-center gap-2 pt-2">
                   <button
-                    onClick={() => setActiveScheduler(gen)}
+                    type="button"
+                    onClick={() => openScheduler(gen)}
                     className="flex-1 bg-slate-100 hover:bg-indigo-500 hover:text-white text-slate-600 text-xs py-2.5 rounded-lg transition-all"
                   >
                     Schedule Post
@@ -179,7 +293,7 @@ const AIComposer = () => {
                 <Wand2Icon className="size-6" />
               </div>
               <p className="text-slate-400 text-sm">
-                No content generated yet. Try generatong some content using AI
+                No content generated yet. Try generating some content using AI
               </p>
             </div>
           )}
@@ -193,6 +307,7 @@ const AIComposer = () => {
             <div className="flex items-center justify-between px-8 py-9 border-b border-slate-100 text-slate-100 bg-slate-50/30">
               <h3 className="text-slate-900">Schedule Generation</h3>
               <button
+                type="button"
                 onClick={() => setActiveScheduler(null)}
                 className="p-2 rounded-full hover:bg-slate-100 text-slate-400 transition-colors"
               >
@@ -237,6 +352,7 @@ const AIComposer = () => {
 
                       return (
                         <button
+                          type="button"
                           key={p.id}
                           onClick={() =>
                             setSelectedPlatforms((prev) =>
@@ -255,8 +371,8 @@ const AIComposer = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <CalendarIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="relative">
+                    <CalendarIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                     <input
                       type="date"
                       className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-md text-slate-900 text-sm focus:outline-none transition-all"
@@ -265,8 +381,8 @@ const AIComposer = () => {
                     />
                   </div>
 
-                  <div>
-                    <ClockIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="relative">
+                    <ClockIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                     <input
                       type="time"
                       className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-md text-slate-900 text-sm focus:outline-none transition-all"
@@ -278,8 +394,10 @@ const AIComposer = () => {
               </div>
 
               <button
+                type="button"
+                disabled={scheduling}
                 onClick={handleSchedule}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-md bg-slate-200 text-slate-700 hover:bg-indigo-500 hover:text-white transition"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-md bg-slate-200 text-slate-700 hover:bg-indigo-500 hover:text-white transition disabled:opacity-60 cursor-pointer"
               >
                 {scheduling ? (
                   <Loader2Icon className="size-4 animate-spin" />
