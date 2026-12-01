@@ -1,20 +1,46 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { PLATFORMS } from "../assets/assets";
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ClockIcon,
+  ImagePlusIcon,
   SendIcon,
   XIcon,
 } from "lucide-react";
 import api from "../api/axios";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import { Badge } from "../Components/ui/Badge";
+import { Button } from "../Components/ui/Button";
+import { Card } from "../Components/ui/Card";
+import { EmptyState } from "../Components/ui/EmptyState";
+import { Input } from "../Components/ui/Input";
+import { Skeleton } from "../Components/ui/Skeleton";
+
+interface ScheduledPost {
+  _id: string;
+  content: string;
+  platforms: string[];
+  mediaType?: "image" | "video";
+  scheduledFor: string;
+  status: string;
+  updatedAt: string;
+}
+
+const getErrorMsg = (error: unknown, fallback: string) => {
+  if (typeof error === "object" && error !== null) {
+    const err = error as { response?: { data?: { message?: string } }; message?: string };
+    return err.response?.data?.message || err.message || fallback;
+  }
+  return fallback;
+};
 
 const Scheduler = () => {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
-  const [posts, setPosts] = useState<any[]>([]);
+  const [posts, setPosts] = useState<ScheduledPost[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [content, setContent] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [scheduledDate, setScheduledDate] = useState("");
@@ -24,32 +50,55 @@ const Scheduler = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!mediaFile) {
-      setMediaPreviewUrl(null);
-      return;
-    }
+    if (!mediaFile) return;
     const url = URL.createObjectURL(mediaFile);
-    setMediaPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
+    const frame = window.requestAnimationFrame(() => setMediaPreviewUrl(url));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      URL.revokeObjectURL(url);
+      setMediaPreviewUrl(null);
+    };
   }, [mediaFile]);
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
       const { data } = await api.get("/api/posts");
       setPosts(data);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || error.message);
+    } catch (error: unknown) {
+      toast.error(getErrorMsg(error, "Failed to load posts"));
+    } finally {
+      setInitialLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    // Wait until AuthContext has restored the session
     if (authLoading || !isAuthenticated) return;
+    let cancelled = false;
 
-    (async () => await fetchPosts())();
-    const interval = setInterval(() => fetchPosts(), 10000);
-    return () => clearInterval(interval);
-  }, [authLoading, isAuthenticated]);
+    const loadInitial = async () => {
+      try {
+        const { data } = await api.get("/api/posts");
+        if (!cancelled) {
+          setPosts(data);
+        }
+      } catch (error: unknown) {
+        if (!cancelled) {
+          toast.error(getErrorMsg(error, "Failed to load posts"));
+        }
+      } finally {
+        if (!cancelled) {
+          setInitialLoading(false);
+        }
+      }
+    };
+
+    void loadInitial();
+    const interval = setInterval(() => void fetchPosts(), 10000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [authLoading, isAuthenticated, fetchPosts]);
 
   const scheduled = posts.filter((p) => p.status === "scheduled");
   const published = posts.filter((p) => p.status === "published");
@@ -61,7 +110,7 @@ const Scheduler = () => {
 
   const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (selectedPlatforms.length === 0) {
       toast.error("Select at least one platform");
       return;
@@ -71,7 +120,7 @@ const Scheduler = () => {
       return;
     }
 
-    if (selectedPlatforms.includes('instagram') && !mediaFile) {
+    if (selectedPlatforms.includes("instagram") && !mediaFile) {
       toast.error("Instagram requires an image or video");
       return;
     }
@@ -104,33 +153,34 @@ const Scheduler = () => {
       setSelectedPlatforms([]);
       setMediaFile(null);
       await fetchPosts();
-    } catch (error : any) {
-      toast.error(error.response?.data?.message || error.message);
+    } catch (error: unknown) {
+      toast.error(getErrorMsg(error, "Failed to schedule post"));
     } finally {
       setLoading(false);
     }
-
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 h-full">
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
       {/* Compose panel */}
-      <div className="w-full lg:w-[460px] shrink-0">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6">
-          <div className="flex items-center gap-2 mb-6">
-            <h2 className="text-lg text-slate-700">Compose Post</h2>
+      <div className="w-full lg:w-[440px] shrink-0">
+        <Card>
+          <div className="mb-5">
+            <h2 className="font-display text-lg font-bold text-[var(--ds-text-primary)]">
+              Compose Post
+            </h2>
+            <p className="text-xs text-[var(--ds-text-muted)] mt-0.5">
+              Select target channels, write your post, and choose a publish time.
+            </p>
           </div>
 
-          <form action="" onSubmit={handleSchedule}>
-            {/* Platform */}
+          <form onSubmit={handleSchedule} className="space-y-5">
+            {/* Platforms */}
             <div>
-              <label
-                className="block text-xs text-slate-500 uppercase mb-2"
-                htmlFor=""
-              >
+              <span className="block text-xs font-semibold text-[var(--ds-text-muted)] uppercase tracking-wider mb-2.5">
                 Platforms
-              </label>
-              <div className="flex flex-wrap gap-3">
+              </span>
+              <div className="flex flex-wrap gap-2">
                 {PLATFORMS.map((p) => {
                   const active = selectedPlatforms.includes(p.id);
                   return (
@@ -138,9 +188,16 @@ const Scheduler = () => {
                       key={p.id}
                       onClick={() => togglePlatform(p.id)}
                       type="button"
-                      className={`flex items-center gap-1.5 p-3 rounded-md border transition-all duration-150 ${active ? "bg-indigo-50 border-indigo-300 text-indigo-500 scale-105" : "border-slate-200 text-slate-500 hover:border-slate-300"}`}
+                      aria-pressed={active}
+                      aria-label={p.name}
+                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-all duration-150 cursor-pointer ${
+                        active
+                          ? "bg-[var(--ds-primary-soft)] border-[var(--ds-primary-border)] text-[var(--ds-primary-text)]"
+                          : "bg-[var(--ds-bg-surface)] border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-border-strong)] hover:text-[var(--ds-text-primary)]"
+                      }`}
                     >
-                      <p.icon className="size-4.5" />
+                      <p.icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span>{p.name.split(" / ")[0]}</span>
                     </button>
                   );
                 })}
@@ -149,61 +206,72 @@ const Scheduler = () => {
 
             {/* Content */}
             <div>
-              <label
-                className="block text-xs text-slate-500 uppercase mb-2"
-                htmlFor=""
-              >
-                Content
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="scheduler-content"
+                  className="block text-xs font-semibold text-[var(--ds-text-muted)] uppercase tracking-wider"
+                >
+                  Content
+                </label>
+                <span
+                  className={`text-xs font-medium tabular-nums ${
+                    content.length > 270
+                      ? "text-[var(--ds-primary-text)]"
+                      : "text-[var(--ds-text-muted)]"
+                  }`}
+                >
+                  {content.length}/280
+                </span>
+              </div>
               <textarea
+                id="scheduler-content"
                 required
                 rows={5}
-                placeholder="What you want to share today?"
-                className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 text-sm placeholder-slate-400 outline-none resize-none"
+                placeholder="What would you like to share today?"
+                className="w-full px-4 py-3 bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)] rounded-xl text-[var(--ds-text-primary)] text-sm placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)] transition-colors resize-none"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
-              <div
-                className={`text-right text-xs mt-1 font-medium ${content.length > 270 ? "text-indigo-500" : "text-slate-400"}`}
-              >
-                {content.length}/280
-              </div>
             </div>
 
             {/* Media upload */}
-            {/* Media upload */}
             <div>
-              <label className="block text-xs text-slate-500 uppercase mb-2">
+              <span className="block text-xs font-semibold text-[var(--ds-text-muted)] uppercase tracking-wider mb-2">
                 Media (optional)
-              </label>
+              </span>
 
               {mediaFile && mediaPreviewUrl ? (
-                <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <div className="relative rounded-xl overflow-hidden border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface-muted)]">
                   {mediaFile.type.startsWith("image/") ? (
                     <img
                       src={mediaPreviewUrl}
-                      alt="preview"
-                      className="w-full h-40 object-cover"
+                      alt="Selected media preview"
+                      className="w-full h-44 object-cover"
                     />
                   ) : (
                     <video
                       src={mediaPreviewUrl}
                       controls
-                      className="w-full h-40 object-cover"
+                      className="w-full h-44 object-cover"
                     />
                   )}
                   <button
                     type="button"
                     onClick={() => setMediaFile(null)}
-                    className="absolute top-2 right-2 size-7 bg-slate-900/60 hover:bg-slate-900/80 text-white rounded-full flex items-center justify-center transition-colors"
+                    aria-label="Remove selected media"
+                    className="absolute top-2.5 right-2.5 size-7 bg-black/70 hover:bg-black/90 text-white rounded-full flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    <XIcon className="size-3.5" />
+                    <XIcon className="size-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ) : (
-                <label className="flex items-center justify-center gap-2 p-5 py-10 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/30 transition-all group">
-                  <span className="text-sm text-slate-600 group-hover:text-indigo-600 transition-colors">
-                    Click to upload image and video
+                <label className="flex flex-col items-center justify-center gap-2 py-7 px-4 border-2 border-dashed border-[var(--ds-border-strong)] rounded-xl cursor-pointer hover:border-[var(--ds-primary)] hover:bg-[var(--ds-primary-soft)] transition-all group">
+                  <ImagePlusIcon
+                    className="size-5 text-[var(--ds-text-muted)] group-hover:text-[var(--ds-primary-text)] transition-colors"
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs sm:text-sm font-medium text-[var(--ds-text-secondary)] group-hover:text-[var(--ds-primary-text)] transition-colors">
+                    Click to upload an image or video
                   </span>
 
                   <input
@@ -219,188 +287,197 @@ const Scheduler = () => {
             </div>
 
             {/* Date and Time */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-              <div>
-                <label
-                  className="block text-xs text-slate-500 uppercase mb-2"
-                  htmlFor=""
-                >
-                  Date
-                </label>
-                <div className="relative">
-                  <CalendarIcon className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                  <input
-                    type="date"
-                    required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm outline-none"
-                    value={scheduledDate}
-                    onChange={(e) => setScheduledDate(e.target.value)}
-                  />
-                </div>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Date"
+                type="date"
+                required
+                icon={<CalendarIcon className="size-4" aria-hidden="true" />}
+                value={scheduledDate}
+                onChange={(e) => setScheduledDate(e.target.value)}
+              />
 
-              <div>
-                <label
-                  className="block text-xs text-slate-500 uppercase mb-2"
-                  htmlFor=""
-                >
-                  Time
-                </label>
-                <div className="relative">
-                  <ClockIcon className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                  <input
-                    type="time"
-                    required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm outline-none"
-                    value={scheduledTime}
-                    onChange={(e) => setScheduledTime(e.target.value)}
-                  />
-                </div>
-              </div>
+              <Input
+                label="Time"
+                type="time"
+                required
+                icon={<ClockIcon className="size-4" aria-hidden="true" />}
+                value={scheduledTime}
+                onChange={(e) => setScheduledTime(e.target.value)}
+              />
             </div>
 
             {/* Submit */}
-            <button
+            <Button
               type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3.5 bg-indigo-500 hover:bg-indigo-600 transition-all text-white rounded-lg"
+              variant="primary"
+              size="lg"
+              loading={loading}
+              className="w-full"
             >
               {loading ? (
-                <>
-                  <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Scheduling...</span>
-                </>
+                "Scheduling..."
               ) : (
                 <>
                   Schedule Post
-                  <ArrowRightIcon className="size-5" />
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
-        </div>
+        </Card>
       </div>
 
       {/* Queue Panels */}
-      <div className="flex-1 flex flex-col gap-6 min-w-0">
+      <div className="flex-1 flex flex-col gap-6 min-w-0 w-full">
         {/* Upcoming */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="flex items-center gap-2.5 px-5 py-4 border-b border-slate-100">
-            <CalendarDaysIcon className="size-4 text-zinc-500" />
-            <h3 className="text-slate-900 text-sm">Upcoming</h3>
-            <span className="ml-auto text-xs font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
+        <Card padding="none" className="overflow-hidden">
+          <div className="flex items-center gap-2.5 px-5 py-4 border-b border-[var(--ds-border-subtle)]">
+            <CalendarDaysIcon
+              className="size-4 text-[var(--ds-primary-text)]"
+              aria-hidden="true"
+            />
+            <h3 className="font-display text-sm font-semibold text-[var(--ds-text-primary)]">
+              Upcoming Queue
+            </h3>
+            <Badge variant="primary" className="ml-auto">
               {scheduled.length}
-            </span>
+            </Badge>
           </div>
-          <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
-            {scheduled.length === 0 ? (
-              <>
-                <div className="py-10 text-center text-slate-400 text-sm">
-                  No Posts Scheduled yet
+
+          <div className="max-h-80 overflow-y-auto divide-y divide-[var(--ds-border-subtle)]">
+            {initialLoading ? (
+              Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx} className="px-5 py-4 space-y-2">
+                  <div className="flex justify-between">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                  <Skeleton className="h-4 w-full" />
                 </div>
-              </>
+              ))
+            ) : scheduled.length === 0 ? (
+              <EmptyState
+                icon={<CalendarDaysIcon className="size-5" aria-hidden="true" />}
+                title="No upcoming posts"
+                description="Use the composer on the left to queue your next post."
+              />
             ) : (
-              scheduled.map((posts) => (
+              scheduled.map((post) => (
                 <div
-                  key={posts._id}
-                  className="px-5 py-4 hover:bg-slate-50/60 transition-colors"
+                  key={post._id}
+                  className="px-5 py-4 hover:bg-[var(--ds-bg-surface-muted)]/50 transition-colors"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex gap-1.5 items-center">
-                      {posts.platforms.map((pl: string) => {
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex gap-2 items-center">
+                      {post.platforms.map((pl: string) => {
                         const meta = PLATFORMS.find((p) => p.id === pl);
-
                         if (!meta) return null;
-
                         const Icon = meta.icon;
-
                         return (
-                          <Icon key={pl} className="size-3.5 text-slate-400" />
+                          <Icon
+                            key={pl}
+                            className="size-3.5 text-[var(--ds-text-secondary)]"
+                            aria-label={meta.name}
+                          />
                         );
                       })}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {posts.mediaType && (
-                        <span className="text-xs bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-md font-semibold capitalize">
-                          {posts.mediaType}
-                        </span>
+                      {post.mediaType && (
+                        <Badge variant="neutral" className="capitalize">
+                          {post.mediaType}
+                        </Badge>
                       )}
-
-                      <span className="text-xs text-slate-400">
-                        {new Date(posts.scheduledFor).toLocaleString()}
+                      <span className="text-xs text-[var(--ds-text-muted)] tabular-nums">
+                        {new Date(post.scheduledFor).toLocaleString()}
                       </span>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-500 line-clamp-2 max-w-md">
-                    {posts.content}
+                  <p className="text-sm text-[var(--ds-text-secondary)] line-clamp-2">
+                    {post.content}
                   </p>
                 </div>
               ))
             )}
           </div>
-        </div>
+        </Card>
 
-        {/*Published */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="flex items-center gap-2.5 px-5 py-4 border-b border-slate-100">
-            <SendIcon className="size-4 text-zinc-500" />
-            <h3 className="text-slate-900 text-sm">Published</h3>
-            <span className="ml-auto text-xs font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
+        {/* Published */}
+        <Card padding="none" className="overflow-hidden">
+          <div className="flex items-center gap-2.5 px-5 py-4 border-b border-[var(--ds-border-subtle)]">
+            <SendIcon
+              className="size-4 text-[var(--ds-primary-text)]"
+              aria-hidden="true"
+            />
+            <h3 className="font-display text-sm font-semibold text-[var(--ds-text-primary)]">
+              Published History
+            </h3>
+            <Badge variant="neutral" className="ml-auto">
               {published.length}
-            </span>
+            </Badge>
           </div>
-          <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
-            {published.length === 0 ? (
-              <>
-                <div className="py-10 text-center text-slate-400 text-sm">
-                  No Posts Published yet
+
+          <div className="max-h-80 overflow-y-auto divide-y divide-[var(--ds-border-subtle)]">
+            {initialLoading ? (
+              Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx} className="px-5 py-4 space-y-2">
+                  <div className="flex justify-between">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                  <Skeleton className="h-4 w-full" />
                 </div>
-              </>
+              ))
+            ) : published.length === 0 ? (
+              <EmptyState
+                icon={<SendIcon className="size-5" aria-hidden="true" />}
+                title="No posts published yet"
+                description="Published posts and timestamps will appear here once delivered."
+              />
             ) : (
-              published.map((posts) => (
+              published.map((post) => (
                 <div
-                  key={posts._id}
-                  className="px-5 py-4 hover:bg-slate-50/60 transition-colors"
+                  key={post._id}
+                  className="px-5 py-4 hover:bg-[var(--ds-bg-surface-muted)]/50 transition-colors"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex gap-1.5 items-center">
-                      {posts.platforms.map((pl: string) => {
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex gap-2 items-center">
+                      {post.platforms.map((pl: string) => {
                         const meta = PLATFORMS.find((p) => p.id === pl);
-
                         if (!meta) return null;
-
                         const Icon = meta.icon;
-
                         return (
-                          <Icon key={pl} className="size-3.5 text-slate-400" />
+                          <Icon
+                            key={pl}
+                            className="size-3.5 text-[var(--ds-text-secondary)]"
+                            aria-label={meta.name}
+                          />
                         );
                       })}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {posts.mediaType && (
-                        <span className="text-xs bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-md font-semibold capitalize">
-                          {posts.mediaType}
-                        </span>
+                      {post.mediaType && (
+                        <Badge variant="neutral" className="capitalize">
+                          {post.mediaType}
+                        </Badge>
                       )}
-
-                      <span className="text-xs text-slate-400">
-                        {new Date(posts.updatedAt).toLocaleString()}
+                      <span className="text-xs text-[var(--ds-text-muted)] tabular-nums">
+                        {new Date(post.updatedAt).toLocaleString()}
                       </span>
-                      <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-full">
-                        Published
-                      </span>
+                      <Badge variant="success">Published</Badge>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-500 line-clamp-2 max-w-[80%]">
-                    {posts.content}
+                  <p className="text-sm text-[var(--ds-text-secondary)] line-clamp-2">
+                    {post.content}
                   </p>
                 </div>
               ))
             )}
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

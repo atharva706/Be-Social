@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { MotionConfig } from "framer-motion";
 import Home from "./Pages/Home";
 import Layout from "./Components/Layout";
 import { GuestRoute, ProtectedRoute } from "./Components/ProtectedRoute";
@@ -15,8 +16,19 @@ import Accounts from "./Pages/Accounts";
 
 function App() {
     return (
-        <>
-            <Toaster position="top-right" />
+        <MotionConfig reducedMotion="user">
+            <Toaster
+                position="top-right"
+                toastOptions={{
+                    style: {
+                        background: "var(--ds-bg-surface)",
+                        color: "var(--ds-text-primary)",
+                        border: "1px solid var(--ds-border-subtle)",
+                        boxShadow: "var(--ds-shadow-md)",
+                        borderRadius: "var(--ds-radius-control)",
+                    },
+                }}
+            />
             <Routes>
                 <Route path="/" element={<Home />} />
 
@@ -37,7 +49,7 @@ function App() {
                     </Route>
                 </Route>
             </Routes>
-        </>
+        </MotionConfig>
     );
 }
 

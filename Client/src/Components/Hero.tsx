@@ -1,91 +1,305 @@
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, DotIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BarChart3Icon,
+  CalendarClockIcon,
+  CheckCircle2Icon,
+  ClockIcon,
+  SparklesIcon,
+  TrendingUpIcon,
+} from "lucide-react";
+import { PLATFORMS } from "../assets/assets";
+import { Badge } from "./ui/Badge";
+import { buttonClasses } from "./ui/Button";
+import { MountFade } from "./ui/Motion";
+
+const PREVIEW_STATS = [
+  { label: "Scheduled Posts", value: "12", meta: "+3 this week" },
+  { label: "Published", value: "48", meta: "99.4% on time" },
+  { label: "Connected Accounts", value: "4", meta: "All synced" },
+  { label: "Time Saved", value: "6.5h", meta: "This month" },
+];
+
+const PREVIEW_ACTIVITY = [
+  {
+    title: "Product launch thread published to LinkedIn & X",
+    status: "Published",
+    time: "2m ago",
+    tone: "success" as const,
+  },
+  {
+    title: "AI Composer generated 3 caption variants with visuals",
+    status: "Ready",
+    time: "18m ago",
+    tone: "primary" as const,
+  },
+  {
+    title: "Weekly developer digest queued for tomorrow at 9:00 AM",
+    status: "Scheduled",
+    time: "1h ago",
+    tone: "accent" as const,
+  },
+];
+
+const WEEKLY_CADENCE = [
+  { day: "Mon", posts: 3, height: "48%" },
+  { day: "Tue", posts: 5, height: "82%" },
+  { day: "Wed", posts: 4, height: "64%" },
+  { day: "Thu", posts: 6, height: "96%" },
+  { day: "Fri", posts: 4, height: "68%" },
+  { day: "Sat", posts: 2, height: "34%" },
+  { day: "Sun", posts: 3, height: "50%" },
+];
+
+const CHANNEL_INSIGHTS = [
+  { name: "LinkedIn", share: 42, count: "20 posts" },
+  { name: "Instagram", share: 28, count: "13 posts" },
+  { name: "Twitter / X", share: 20, count: "10 posts" },
+  { name: "Facebook", share: 10, count: "5 posts" },
+];
 
 export default function Hero() {
-    return (
-        <section className="relative overflow-hidden">
-            {/* Subtle grid */}
-            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-size-[56px_56px] pointer-events-none" />
+  return (
+    <section className="relative overflow-hidden border-b border-[var(--ds-border-subtle)] bg-[var(--ds-bg-canvas)]">
+      {/* Subtle architectural grid — dark theme only */}
+      <div
+        aria-hidden="true"
+        className="hidden dark:block absolute inset-0 pointer-events-none opacity-35 bg-[linear-gradient(to_right,var(--ds-border-subtle)_1px,transparent_1px),linear-gradient(to_bottom,var(--ds-border-subtle)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_75%_60%_at_50%_15%,#000_55%,transparent_100%)]"
+      />
 
-            {/* Indigo soft glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[560px] bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.08)_0%,transparent_70%)] pointer-events-none" />
+      {/* Restrained ambient glow */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[440px] pointer-events-none bg-[radial-gradient(ellipse_at_center,var(--ds-primary-soft)_0%,transparent_70%)]"
+      />
 
-            <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-20 pb-12 text-center">
-                {/* Badge */}
-                <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-500 text-sm px-3.5 py-1.5 rounded-full mb-8">
-                    <span className="size-1.5 bg-indigo-400 rounded-full" />
-                    AI-Powered Social Media Automation
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-12 text-center">
+        <MountFade delay={0}>
+          <Badge variant="primary" className="mb-6">
+            <SparklesIcon className="size-3.5" aria-hidden="true" />
+            Be Social · AI-Powered Publishing
+          </Badge>
+        </MountFade>
+
+        <MountFade delay={0.05}>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[var(--ds-text-primary)] leading-[1.08] max-w-4xl mx-auto">
+            Schedule smarter.{" "}
+            <span className="text-[var(--ds-primary-text)]">Grow faster.</span>
+          </h1>
+        </MountFade>
+
+        <MountFade delay={0.1}>
+          <p className="mt-6 text-base sm:text-lg text-[var(--ds-text-secondary)] max-w-2xl mx-auto leading-relaxed">
+            Be Social lets you draft, schedule, and publish across every social channel from one
+            calm workspace—backed by AI copywriting, visual generation, and live cadence insights.
+          </p>
+        </MountFade>
+
+        <MountFade delay={0.14}>
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to="/signup"
+              className={buttonClasses({
+                variant: "primary",
+                size: "lg",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              Start for free
+              <ArrowRightIcon className="size-4" aria-hidden="true" />
+            </Link>
+            <a
+              href="#how-it-works"
+              className={buttonClasses({
+                variant: "secondary",
+                size: "lg",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              See how it works
+            </a>
+          </div>
+          <p className="mt-4 text-xs font-medium text-[var(--ds-text-muted)]">
+            No credit card required · Free plan available · Cancel anytime
+          </p>
+        </MountFade>
+
+        {/* Supported platforms bar */}
+        <MountFade delay={0.18}>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-[var(--ds-text-muted)]">
+            <span className="uppercase tracking-wider text-[11px]">Works seamlessly with</span>
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              {PLATFORMS.map((platform) => (
+                <div
+                  key={platform.id}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] shadow-[var(--ds-shadow-sm)]"
+                >
+                  <platform.icon className="size-3.5 text-[var(--ds-text-primary)]" aria-hidden="true" />
+                  <span>{platform.name}</span>
                 </div>
+              ))}
+            </div>
+          </div>
+        </MountFade>
+      </div>
 
-                {/* Headline */}
-                <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl xl:text-8xl text-slate-900">
-                    Schedule smarter.
-                    <br />
-                    <span className="text-indigo-400 italic">Grow faster.</span>
-                </h1>
+      {/* Product workspace preview with insights */}
+      <MountFade delay={0.22} className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-t-2xl overflow-hidden border border-b-0 border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] shadow-[var(--ds-shadow-lg)]">
+          {/* Browser chrome */}
+          <div className="flex items-center justify-between px-4 py-3 bg-[var(--ds-bg-surface-muted)] border-b border-[var(--ds-border-subtle)]">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="size-2.5 rounded-full bg-rose-400/80" />
+              <span className="size-2.5 rounded-full bg-amber-400/80" />
+              <span className="size-2.5 rounded-full bg-emerald-400/80" />
+            </div>
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-md bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] text-[11px] font-medium text-[var(--ds-text-muted)]">
+              app.besocial.io/dashboard
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ds-accent)]">
+              <span className="size-1.5 rounded-full bg-[var(--ds-accent)]" />
+              Live Insights
+            </div>
+          </div>
 
-                {/* Subheadline */}
-                <p className="mt-7 text-gray-500 max-w-2xl mx-auto">Scheduler lets you create, schedule, and auto-engage across all your social platforms — powered by AI that writes your captions and replies for you.</p>
-
-                {/* CTAs */}
-                <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <Link to="/signup" className="bg-indigo-500 text-white rounded-full font-medium hover:bg-indigo-600 hover:shadow-[0_8px_24px_rgba(99,102,241,0.35)] inline-flex items-center gap-2 text-[15px] px-8 py-3.5 w-full sm:w-auto justify-center transition-all">
-                        Start for free <ArrowRightIcon className="size-4" />
-                    </Link>
-                    <a href="#how-it-works" className="bg-transparent text-[#333] border-[1.5px] border-black/10 rounded-full font-medium hover:bg-black/5 hover:border-black/20 inline-flex items-center gap-2 text-[15px] px-8 py-3.5 w-full sm:w-auto backdrop-blur justify-center transition-all">
-                        See how it works
-                    </a>
+          {/* Preview body */}
+          <div className="p-4 sm:p-6 lg:p-8 bg-[var(--ds-bg-canvas)]">
+            {/* KPI row */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+              {PREVIEW_STATS.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-xl p-4 bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] text-left shadow-[var(--ds-shadow-sm)]"
+                >
+                  <div className="text-xs font-medium text-[var(--ds-text-muted)]">{stat.label}</div>
+                  <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                    <span className="font-display text-2xl font-bold text-[var(--ds-text-primary)] tabular-nums">
+                      {stat.value}
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ds-accent)]">
+                      <TrendingUpIcon className="size-3" aria-hidden="true" />
+                      {stat.meta}
+                    </span>
+                  </div>
                 </div>
-
-                <p className="mt-5 text-xs text-gray-400">No credit card required · Free forever plan available</p>
+              ))}
             </div>
 
-            {/* Dashboard mockup */}
-            <div className="relative max-w-5xl mx-auto px-5 sm:px-8 pb-0">
-                <div className="rounded-t-2xl overflow-hidden border border-gray-200 border-b-0">
-                    {/* Browser chrome */}
-                    <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#f0f0f0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-                        <div className="w-3 h-3 rounded-full bg-red-400" />
-                        <div className="w-3 h-3 rounded-full bg-amber-400" />
-                        <div className="w-3 h-3 rounded-full bg-emerald-400" />
-                        <div className="flex-1 mx-4 rounded-md h-5 max-w-xs bg-white/80" />
+            {/* Insights + Activity split */}
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 text-left">
+              {/* Weekly Cadence & Channel Insights */}
+              <div className="lg:col-span-2 rounded-xl bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] p-4 sm:p-5 shadow-[var(--ds-shadow-sm)] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <BarChart3Icon className="size-4 text-[var(--ds-primary-text)]" aria-hidden="true" />
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ds-text-muted)]">
+                        Weekly Cadence
+                      </span>
                     </div>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ds-accent)]">
+                      <ClockIcon className="size-3" aria-hidden="true" />
+                      Peak: Thu 9 AM
+                    </span>
+                  </div>
 
-                    {/* Mock content */}
-                    <div className="p-6" style={{ background: "#f7f7f7" }}>
-                        {/* Stat row */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                            {[
-                                { val: "12", label: "Scheduled" },
-                                { val: "48", label: "Published" },
-                                { val: "4", label: "Accounts" },
-                                { val: "3", label: "AI Rules" },
-                            ].map((s) => (
-                                <div key={s.label} className="rounded-xl p-4 bg-white" style={{ border: "1px solid rgba(0,0,0,0.06)" }}>
-                                    <div className="text-2xl font-bold text-gray-900 tabular-nums">{s.val}</div>
-                                    <div className="text-xs text-gray-400 mt-1">{s.label}</div>
-                                </div>
-                            ))}
+                  {/* Mini bar chart */}
+                  <div className="h-24 flex items-end gap-2 pt-2 pb-1">
+                    {WEEKLY_CADENCE.map((bar) => (
+                      <div key={bar.day} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                        <div className="w-full bg-[var(--ds-bg-surface-muted)] rounded-md h-full flex items-end overflow-hidden">
+                          <div
+                            className="w-full rounded-md bg-[var(--ds-primary)] opacity-85"
+                            style={{ height: bar.height }}
+                            title={`${bar.day}: ${bar.posts} posts`}
+                          />
                         </div>
-
-                        {/* Activity list */}
-                        <div className="rounded-xl p-4 space-y-3 bg-white" style={{ border: "1px solid rgba(0,0,0,0.06)" }}>
-                            <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Recent Activity</div>
-                            {[
-                                { text: "Post published to LinkedIn & Twitter", time: "2m ago" },
-                                { text: "AI replied to 3 comments", time: "15m ago" },
-                                { text: "New post scheduled for tomorrow 9am", time: "1h ago" },
-                            ].map((item) => (
-                                <div key={item.text} className="flex items-center gap-3">
-                                    <DotIcon className="size-5 text-gray-300" />
-                                    <span className="text-sm text-gray-600 flex-1">{item.text}</span>
-                                    <span className="text-xs text-gray-300 shrink-0">{item.time}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                        <span className="text-[10px] font-medium text-[var(--ds-text-muted)]">
+                          {bar.day}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+
+                {/* Channel distribution */}
+                <div className="pt-3 border-t border-[var(--ds-border-subtle)] space-y-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ds-text-muted)]">
+                    Channel Mix
+                  </div>
+                  {CHANNEL_INSIGHTS.map((ch) => (
+                    <div key={ch.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[var(--ds-text-secondary)]">{ch.name}</span>
+                        <span className="text-[var(--ds-text-muted)] tabular-nums">
+                          {ch.share}% · {ch.count}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-[var(--ds-bg-surface-muted)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--ds-accent)]"
+                          style={{ width: `${ch.share}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Recent Activity feed */}
+              <div className="lg:col-span-3 rounded-xl bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] p-4 sm:p-5 shadow-[var(--ds-shadow-sm)] flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="flex items-center gap-2">
+                      <CalendarClockIcon className="size-4 text-[var(--ds-primary-text)]" aria-hidden="true" />
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ds-text-muted)]">
+                        Recent Activity
+                      </span>
+                    </div>
+                    <span className="text-xs font-medium text-[var(--ds-text-muted)]">
+                      Automated queue
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-[var(--ds-border-subtle)]">
+                    {PREVIEW_ACTIVITY.map((item) => (
+                      <div
+                        key={item.title}
+                        className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <CheckCircle2Icon
+                            className="size-4 shrink-0 text-[var(--ds-primary-text)]"
+                            aria-hidden="true"
+                          />
+                          <span className="text-sm text-[var(--ds-text-primary)] truncate">
+                            {item.title}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0 pl-6 sm:pl-0">
+                          <Badge variant={item.tone}>{item.status}</Badge>
+                          <span className="text-xs text-[var(--ds-text-muted)] tabular-nums">
+                            {item.time}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Quick insight callout */}
+                <div className="mt-4 pt-3.5 border-t border-[var(--ds-border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--ds-text-secondary)]">
+                    <strong className="font-semibold text-[var(--ds-text-primary)]">Insight:</strong>{" "}
+                    Posts published between 8:30–10:00 AM averaged 2.1x higher consistency this month.
+                  </span>
+                  <Badge variant="accent">AI Recommended</Badge>
+                </div>
+              </div>
             </div>
-        </section>
-    );
+          </div>
+        </div>
+      </MountFade>
+    </section>
+  );
 }
