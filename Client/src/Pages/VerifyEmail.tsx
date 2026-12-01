@@ -4,6 +4,7 @@ import { ArrowRightIcon, KeyRoundIcon, MailIcon, RefreshCwIcon } from "lucide-re
 import axios from "axios";
 import toast from "react-hot-toast";
 import api from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 import AuthLayout from "../Components/AuthLayout";
 import { Button } from "../Components/ui/Button";
 import { Input } from "../Components/ui/Input";
@@ -13,6 +14,7 @@ export default function VerifyEmail() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { verifyEmail } = useAuth();
 
   const initialEmail =
     (location.state as { email?: string } | null)?.email ||
@@ -50,12 +52,9 @@ export default function VerifyEmail() {
 
     setLoading(true);
     try {
-      const { data } = await api.post("/api/auth/verify-email", {
-        email: trimmedEmail,
-        otp: trimmedOtp,
-      });
+      const data = await verifyEmail(trimmedEmail, trimmedOtp);
       toast.success(data.message || "Email verified successfully!");
-      navigate("/login", { state: { email: trimmedEmail }, replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (error: unknown) {
       toast.error(getApiErrorMessage(error, "Verification failed"));
     } finally {

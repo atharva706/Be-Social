@@ -9,7 +9,7 @@ export interface User {
     createdAt?: string;
 }
 
-interface RegisterResponse {
+interface AuthActionResponse {
     user: User;
     message: string;
 }
@@ -25,7 +25,8 @@ interface AuthContextType {
         email: string,
         password: string,
         confirmPassword: string
-    ) => Promise<RegisterResponse>;
+    ) => Promise<AuthActionResponse>;
+    verifyEmail: (email: string, otp: string) => Promise<AuthActionResponse>;
     logout: () => Promise<void>;
     refreshUser: () => Promise<User | null>;
 }
@@ -79,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             email: string,
             password: string,
             confirmPassword: string
-        ): Promise<RegisterResponse> => {
+        ): Promise<AuthActionResponse> => {
             const { data } = await api.post("/api/auth/register", {
                 name,
                 email,
@@ -87,6 +88,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 confirmPassword,
             });
             return { user: data.user, message: data.message };
+        },
+        []
+    );
+
+    const verifyEmail = useCallback(
+        async (email: string, otp: string): Promise<AuthActionResponse> => {
+            const { data } = await api.post("/api/auth/verify-email", {
+                email,
+                otp,
+            });
+            const authenticatedUser: User = data.user;
+            setUser(authenticatedUser);
+            return { user: authenticatedUser, message: data.message };
         },
         []
     );
@@ -108,6 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 isLoading: loading,
                 login,
                 register,
+                verifyEmail,
                 logout,
                 refreshUser,
             }}
