@@ -5,14 +5,20 @@ import {
   CalendarIcon,
   ClockIcon,
   HistoryIcon,
-  Loader2Icon,
+  SparklesIcon,
   TimerIcon,
   Wand2Icon,
-  XIcon,
 } from "lucide-react";
 import api from "../api/axios";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import { Badge } from "../Components/ui/Badge";
+import { Button } from "../Components/ui/Button";
+import { Card } from "../Components/ui/Card";
+import { EmptyState } from "../Components/ui/EmptyState";
+import { Input } from "../Components/ui/Input";
+import { Modal } from "../Components/ui/Modal";
+import { Skeleton } from "../Components/ui/Skeleton";
 
 interface Generation {
   _id: string;
@@ -41,6 +47,7 @@ const AIComposer = () => {
   const [tone, setTone] = useState("Professional");
   const [generateImage, setGenereteImage] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [generations, setGenerations] = useState<Generation[]>([]);
 
   // scheduling state
@@ -70,6 +77,10 @@ const AIComposer = () => {
       } catch (error: unknown) {
         if (!cancelled) {
           toast.error(getErrorMessage(error, "Failed to load generations"));
+        }
+      } finally {
+        if (!cancelled) {
+          setInitialLoading(false);
         }
       }
     };
@@ -149,7 +160,9 @@ const AIComposer = () => {
       setGenerations([data, ...generations]);
       openScheduler(data);
       if (generateImage && !data.mediaUrl) {
-        toast(data.imageError || "Post generated, but AI image could not be created.", { icon: "⚠️" });
+        toast(data.imageError || "Post generated, but AI image could not be created.", {
+          icon: "⚠️",
+        });
       } else {
         toast.success("Content generated!");
       }
@@ -163,253 +176,298 @@ const AIComposer = () => {
   const tones = ["Professional", "Creative", "Funny", "Minimalist", "Excited"];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-12 pb-20 animate-in fade-in duration-700">
-      {/* Input Section */}
-      <div className="space-y-6 text-center mt-20">
-        <h1 className="text-3xl text-slate-700 tracking-tight">
-          What should we create today ?
-        </h1>
-
-        <div className="relative group mt-12">
-          <textarea
-            className="w-full py-6 px-6 bg-white border border-slate-400 rounded-xl text-slate-900 placeholder-slate-400 transition resize-none h-40"
-            placeholder="Share your idea...(A post about trends in tech)"
-            value={prompt}
-            onChange={(e) => {
-              setPrompt(e.target.value);
-            }}
-          />
-
-          <div className="absolute bottom-4 right-2.5 items-center gap-3 text-sm flex">
-            <button
-              type="button"
-              onClick={() => {
-                setGenereteImage(!generateImage);
-              }}
-              className="flex items-center gap-3 bg-indigo-50 py-2 px-3 rounded-lg"
-            >
-              <span>AI Image</span>
-
-              <div
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none ${generateImage ? "bg-indigo-500" : "bg-slate-200"}`}
-              >
-                <span
-                  className={`pointer-events-none size-4 transform translate-y-0.5 rounded-full bg-white transition ${generateImage ? "translate-x-4" : "translate-x-0.5"}`}
-                ></span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              className="text-white flex items-center gap-2 bg-black px-4 py-1.5 border rounded-xl disabled:opacity-60 cursor-pointer"
-              onClick={handleGenerate}
-            >
-              {loading ? (
-                <>
-                  <Loader2Icon className="size-4 animate-spin" />
-                  <span>Generating...</span>
-                </>
-              ) : (
-                <>
-                  Generate
-                  <ArrowRightIcon className="size-4" />
-                </>
-              )}
-            </button>
-          </div>
+    <div className="max-w-5xl mx-auto space-y-10 pb-12">
+      {/* Prompt & Composer Section */}
+      <Card padding="lg" className="space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <Badge variant="primary">
+            <SparklesIcon className="size-3.5" aria-hidden="true" />
+            Be Social AI Studio
+          </Badge>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ds-text-primary)]">
+            What should we create today?
+          </h2>
+          <p className="text-sm text-[var(--ds-text-secondary)]">
+            Describe your topic, pick a tone, and optionally generate a matching visual.
+          </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2">
-          {tones.map((t) => (
-            <button
-              type="button"
-              key={t}
-              onClick={() => setTone(t)}
-              className={`px-4 py-1.5 rounded-full text-sm transition-all border ${tone === t ? "bg-indigo-500 border-indigo-500 text-white" : "bg-white border-slate-200 text-slate-500 hover:border-slate-300"}`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* AI generated post */}
-      <div className="space-y-6 pt-12 border-t border-slate-100">
-        <div className="flex items-center justify-between text-slate-600">
-          <div className="flex items-center gap-2">
-            <HistoryIcon className="size-5" />
-            <h2 className="text-xl">Recent Generations</h2>
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="ai-prompt" className="sr-only">
+              Post prompt
+            </label>
+            <textarea
+              id="ai-prompt"
+              className="w-full p-4 sm:p-5 bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)] rounded-xl text-[var(--ds-text-primary)] text-sm placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)] transition-colors resize-none h-36"
+              placeholder="Share your idea... (e.g., A product launch post announcing our new AI analytics dashboard)"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+            />
           </div>
 
-          <span className="text-sm text-slate-500 bg-slate-50 px-2 py-1 rounded-md">
-            {generations.length} Total
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {generations.map((gen) => (
-            <div
-              key={gen._id}
-              className=" group bg-white rounded-2xl border border-slate-100 p-5 hover:border-indigo-200 transition-all relative"
-            >
-              <div className="flex flex-col h-full space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-400 uppercase tracking-widest">
-                    {new Date(gen.createdAt).toLocaleString()}
-                  </span>
-
-                  <span className="text-xs text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-md">
-                    {gen.tone}
-                  </span>
-                </div>
-                <p className="line-clamp-3">{gen.content}</p>
-
-                {gen.mediaUrl && (
-                  <div className="rounded-xl overflow-hidden border border-slate-50 bg-slate-50">
-                    <img
-                      src={gen.mediaUrl}
-                      alt="gen"
-                      className="w-full aspect-video object-cover opacity-90 group-hover:opacity-100 transition-opacity"
-                    />
-                  </div>
-                )}
-                <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Tone selector */}
+            <div className="flex flex-wrap items-center gap-2">
+              {tones.map((t) => {
+                const active = tone === t;
+                return (
                   <button
                     type="button"
-                    onClick={() => openScheduler(gen)}
-                    className="flex-1 bg-slate-100 hover:bg-indigo-500 hover:text-white text-slate-600 text-xs py-2.5 rounded-lg transition-all"
+                    key={t}
+                    aria-pressed={active}
+                    onClick={() => setTone(t)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border cursor-pointer ${
+                      active
+                        ? "bg-[var(--ds-primary)] border-[var(--ds-primary)] text-white shadow-[var(--ds-shadow-sm)]"
+                        : "bg-[var(--ds-bg-surface)] border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-border-strong)] hover:text-[var(--ds-text-primary)]"
+                    }`}
                   >
-                    Schedule Post
+                    {t}
                   </button>
-                </div>
-              </div>
+                );
+              })}
             </div>
-          ))}
 
-          {generations.length === 0 && (
-            <div className="col-span-full py-20 text-center space-y-2">
-              <div className="size-12 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto text-slate-300">
-                <Wand2Icon className="size-6" />
-              </div>
-              <p className="text-slate-400 text-sm">
-                No content generated yet. Try generating some content using AI
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Schedular modal */}
-      {activeScheduler && (
-        <div className="fixed inset-0 min-h-screen z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-300">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between px-8 py-9 border-b border-slate-100 text-slate-100 bg-slate-50/30">
-              <h3 className="text-slate-900">Schedule Generation</h3>
+            {/* AI Image toggle + Generate CTA */}
+            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => setActiveScheduler(null)}
-                className="p-2 rounded-full hover:bg-slate-100 text-slate-400 transition-colors"
+                role="switch"
+                aria-checked={generateImage}
+                onClick={() => setGenereteImage(!generateImage)}
+                className="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)] text-xs font-medium text-[var(--ds-text-primary)] cursor-pointer"
               >
-                <XIcon className="size-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-8 space-y-4">
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
-                <p className="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap">
-                  {activeScheduler.prompt}
-                </p>
-              </div>
-
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
-                <p className="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap">
-                  {activeScheduler.content}
-                </p>
-                {activeScheduler.mediaUrl && (
-                  <img
-                    src={activeScheduler.mediaUrl}
-                    alt="preview"
-                    className="w-full aspect-video object-cover rounded-xl border border-slate-200 shadow-sm"
+                <span>AI Image</span>
+                <span
+                  aria-hidden="true"
+                  className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${
+                    generateImage ? "bg-[var(--ds-primary)]" : "bg-[var(--ds-border-strong)]"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none size-4 transform translate-y-0.5 rounded-full bg-white shadow-xs transition-transform ${
+                      generateImage ? "translate-x-4" : "translate-x-0.5"
+                    }`}
                   />
-                )}
-              </div>
-            </div>
-
-            <div className="p-8 bg-slate-50/50 border-t border-slate-50 space-y-8">
-              {/* Options */}
-              <div className="space-y-6">
-                <div>
-                  <label
-                    className="block text-xs text-slate-600 uppercase tracking-widest mb-4"
-                    htmlFor=""
-                  >
-                    Select Channels
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {PLATFORMS.map((p) => {
-                      const active = selectedPlatforms.includes(p.id);
-
-                      return (
-                        <button
-                          type="button"
-                          key={p.id}
-                          onClick={() =>
-                            setSelectedPlatforms((prev) =>
-                              prev.includes(p.id)
-                                ? prev.filter((x) => x !== p.id)
-                                : [...prev, p.id],
-                            )
-                          }
-                          className={`p-2.5 rounded-md border text-xs ${active ? "bg-indigo-500/80 text-white" : "bg-white border-slate-200 text-slate-400 hover:border-slate-300"}`}
-                        >
-                          <p.icon className="size-4.5" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="relative">
-                    <CalendarIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                    <input
-                      type="date"
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-md text-slate-900 text-sm focus:outline-none transition-all"
-                      value={scheduledDate}
-                      onChange={(e) => setScheduledDate(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="relative">
-                    <ClockIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                    <input
-                      type="time"
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-md text-slate-900 text-sm focus:outline-none transition-all"
-                      value={scheduledTime}
-                      onChange={(e) => setScheduledTime(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                disabled={scheduling}
-                onClick={handleSchedule}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-md bg-slate-200 text-slate-700 hover:bg-indigo-500 hover:text-white transition disabled:opacity-60 cursor-pointer"
-              >
-                {scheduling ? (
-                  <Loader2Icon className="size-4 animate-spin" />
-                ) : (
-                  <TimerIcon className="size-4" />
-                )}
-                Schedule Post Now
+                </span>
               </button>
+
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                loading={loading}
+                onClick={handleGenerate}
+              >
+                {loading ? (
+                  "Generating..."
+                ) : (
+                  <>
+                    Generate
+                    <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         </div>
-      )}
+      </Card>
+
+      {/* AI Generated Posts */}
+      <div className="space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <HistoryIcon
+              className="size-4 text-[var(--ds-primary-text)]"
+              aria-hidden="true"
+            />
+            <h3 className="font-display text-lg font-bold text-[var(--ds-text-primary)]">
+              Recent Generations
+            </h3>
+          </div>
+
+          <Badge variant="neutral">{generations.length} Total</Badge>
+        </div>
+
+        {initialLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <Card key={idx} className="space-y-4">
+                <div className="flex justify-between">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+                <Skeleton className="h-36 w-full rounded-xl" />
+                <Skeleton className="h-9 w-full rounded-lg" />
+              </Card>
+            ))}
+          </div>
+        ) : generations.length === 0 ? (
+          <Card className="border-dashed border-2 border-[var(--ds-border-strong)]">
+            <EmptyState
+              icon={<Wand2Icon className="size-6" aria-hidden="true" />}
+              title="No content generated yet"
+              description="Enter a prompt above and choose a tone to create your first AI post draft."
+            />
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {generations.map((gen) => (
+              <Card
+                key={gen._id}
+                interactive
+                className="group flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-[var(--ds-text-muted)] tabular-nums">
+                      {new Date(gen.createdAt).toLocaleDateString()}
+                    </span>
+
+                    {gen.tone && <Badge variant="primary">{gen.tone}</Badge>}
+                  </div>
+
+                  <p className="text-sm text-[var(--ds-text-primary)] leading-relaxed line-clamp-4">
+                    {gen.content}
+                  </p>
+
+                  {gen.mediaUrl && (
+                    <div className="rounded-xl overflow-hidden border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface-muted)]">
+                      <img
+                        src={gen.mediaUrl}
+                        alt={`AI visual for ${gen.prompt}`}
+                        className="w-full aspect-video object-cover opacity-95 group-hover:opacity-100 transition-opacity"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openScheduler(gen)}
+                  className="w-full"
+                >
+                  <TimerIcon className="size-3.5" aria-hidden="true" />
+                  Schedule Post
+                </Button>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Schedule Generation Modal */}
+      <Modal
+        open={Boolean(activeScheduler)}
+        onClose={() => setActiveScheduler(null)}
+        title="Schedule Generation"
+        subtitle="Review your AI draft, choose channels, and pick a publish time"
+        maxWidthClass="max-w-2xl"
+        footer={
+          <div className="space-y-4">
+            {/* Options */}
+            <div>
+              <span className="block text-xs font-semibold text-[var(--ds-text-muted)] uppercase tracking-wider mb-2.5">
+                Select Channels
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {PLATFORMS.map((p) => {
+                  const active = selectedPlatforms.includes(p.id);
+                  return (
+                    <button
+                      type="button"
+                      key={p.id}
+                      aria-pressed={active}
+                      aria-label={p.name}
+                      onClick={() =>
+                        setSelectedPlatforms((prev) =>
+                          prev.includes(p.id)
+                            ? prev.filter((x) => x !== p.id)
+                            : [...prev, p.id],
+                        )
+                      }
+                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                        active
+                          ? "bg-[var(--ds-primary-soft)] border-[var(--ds-primary-border)] text-[var(--ds-primary-text)]"
+                          : "bg-[var(--ds-bg-surface)] border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-border-strong)]"
+                      }`}
+                    >
+                      <p.icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span>{p.name.split(" / ")[0]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Date"
+                type="date"
+                icon={<CalendarIcon className="size-4" aria-hidden="true" />}
+                value={scheduledDate}
+                onChange={(e) => setScheduledDate(e.target.value)}
+              />
+              <Input
+                label="Time"
+                type="time"
+                icon={<ClockIcon className="size-4" aria-hidden="true" />}
+                value={scheduledTime}
+                onChange={(e) => setScheduledTime(e.target.value)}
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              loading={scheduling}
+              onClick={handleSchedule}
+              className="w-full"
+            >
+              {!scheduling && <TimerIcon className="size-4" aria-hidden="true" />}
+              {scheduling ? "Scheduling..." : "Schedule Post Now"}
+            </Button>
+          </div>
+        }
+      >
+        {activeScheduler && (
+          <div className="space-y-4">
+            <div className="rounded-xl p-4 bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)]">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ds-text-muted)] mb-1.5">
+                Prompt
+              </div>
+              <p className="text-sm text-[var(--ds-text-secondary)] leading-relaxed whitespace-pre-wrap">
+                {activeScheduler.prompt}
+              </p>
+            </div>
+
+            <div className="rounded-xl p-4 bg-[var(--ds-bg-canvas)] border border-[var(--ds-border-subtle)] space-y-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ds-text-muted)]">
+                Generated Post
+              </div>
+              <p className="text-sm text-[var(--ds-text-primary)] leading-relaxed whitespace-pre-wrap">
+                {activeScheduler.content}
+              </p>
+              {activeScheduler.mediaUrl && (
+                <img
+                  src={activeScheduler.mediaUrl}
+                  alt="Generated post visual preview"
+                  className="w-full aspect-video object-cover rounded-xl border border-[var(--ds-border-subtle)]"
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

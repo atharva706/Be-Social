@@ -149,7 +149,7 @@ export const verifyEmail = async (req: Request, res: Response): Promise<void> =>
         }
 
         const user = await User.findOne({ email: cleanEmail }).select(
-            "+verificationOTPHash +verificationOTPExpiry +verificationOTPAttempts"
+            "+verificationOTPHash +verificationOTPExpiry +verificationOTPAttempts +tokenVersion"
         );
 
         if (!user) {
@@ -212,9 +212,12 @@ export const verifyEmail = async (req: Request, res: Response): Promise<void> =>
             console.error("Failed to send welcome email:", err?.message || err);
         });
 
+        const token = signAuthToken(user._id.toString(), user.tokenVersion ?? 0);
+        setAuthCookie(res, token);
+
         res.status(200).json({
             success: true,
-            message: "Email verified successfully. You can now sign in.",
+            message: "Email verified successfully!",
             user: formatPublicUser(user),
         });
     } catch (error: any) {

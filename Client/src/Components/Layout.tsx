@@ -1,58 +1,93 @@
-import { Outlet, useLocation } from "react-router-dom";
-import Sidebar from "./Sidebar";
 import { useState } from "react";
-import { MenuIcon } from "lucide-react";
+import { Outlet, useLocation } from "react-router-dom";
+import { MenuIcon, MoonIcon, SunIcon } from "lucide-react";
+import Sidebar from "./Sidebar";
+import { useTheme } from "../context/ThemeContext";
+import { MountFade } from "./ui/Motion";
 
-const pagetiteles : Record<string , string> = {
-  '/dashboard' : "Dashboard",
-  "/accounts" : "Social Accounts",
-  "/schedule" : "Post Scheduler",
-  "/ai-composer" : "AI Composer"
-}
+const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
+  "/dashboard": {
+    title: "Dashboard",
+    subtitle: "Overview of your scheduled posts and live activity",
+  },
+  "/accounts": {
+    title: "Social Accounts",
+    subtitle: "Connect and manage your publishing channels",
+  },
+  "/schedule": {
+    title: "Post Scheduler",
+    subtitle: "Compose posts and manage your publishing queue",
+  },
+  "/ai-composer": {
+    title: "AI Composer",
+    subtitle: "Generate captions and visuals with AI",
+  },
+};
 
 const Layout = () => {
-  const location = useLocation()
-
-  const title = pagetiteles[location.pathname] || "Social AI"
-
+  const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  return (
-    <div className="flex h-screen bg-slate-50">
-      {/* Mobile Overlay */}
+  const meta = PAGE_TITLES[location.pathname] || {
+    title: "Be Social",
+    subtitle: "Manage and automate your social presence",
+  };
 
+  return (
+    <div className="flex h-screen bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] overflow-hidden">
+      {/* Mobile Overlay */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/50 z-40 mg:hidden"
+          aria-hidden="true"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 md:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       <Sidebar isOpen={isMobileMenuOpen} setIsOpen={setIsMobileMenuOpen} />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header
-          className="h-16 bg-white border-slate-200 flex items-center px-4
-        md:px-8 gap-4"
-        >
-          <button
-            className="md:hidden p-2 -ml-2 text-slate-500"
-            onClick={() => {
-              setIsMobileMenuOpen(true);
-            }}
-          >
-            <MenuIcon className="size-6" />
-          </button>
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <header className="h-16 shrink-0 bg-[var(--ds-bg-surface)] border-b border-[var(--ds-border-subtle)] flex items-center justify-between px-4 md:px-8 gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              className="md:hidden inline-flex items-center justify-center size-9 rounded-lg border border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] cursor-pointer"
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <MenuIcon className="size-5" aria-hidden="true" />
+            </button>
 
-            <div>
-              <h1 className="text-slate-900">{title}</h1>
-              <p className="text-sm text-slate-400 hidden sm:block">Manage and automate your social presence</p>
+            <div className="min-w-0">
+              <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--ds-text-primary)] truncate">
+                {meta.title}
+              </h1>
+              <p className="text-xs text-[var(--ds-text-muted)] hidden sm:block truncate">
+                {meta.subtitle}
+              </p>
             </div>
+          </div>
 
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="inline-flex items-center justify-center size-9 rounded-lg border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] transition-colors cursor-pointer shrink-0"
+          >
+            {theme === "dark" ? (
+              <SunIcon className="size-4" aria-hidden="true" />
+            ) : (
+              <MoonIcon className="size-4" aria-hidden="true" />
+            )}
+          </button>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 sm:p-6 md:p-8 xl:p-12">
-          <Outlet />
+        <main className="flex-1 overflow-auto p-4 sm:p-6 md:p-8">
+          <MountFade key={location.pathname} y={8} className="max-w-6xl mx-auto">
+            <Outlet />
+          </MountFade>
         </main>
       </div>
     </div>
