@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { getPrimaryClientUrl } from "../utils/authUtils.js";
 let cachedTransporter = null;
 const escapeHtml = (value) => value
     .replace(/&/g, "&amp;")
@@ -12,7 +13,7 @@ const getTransporter = () => {
     const host = process.env.EMAIL_HOST?.trim() || "smtp.gmail.com";
     const emailPass = host === "smtp.gmail.com" ? rawPass.replace(/\s+/g, "") : rawPass;
     if (!emailUser || !emailPass) {
-        const err = new Error("Email service is not configured. Set EMAIL_USER and EMAIL_PASSWORD in server/.env");
+        const err = new Error("Email service is not configured. Set EMAIL_USER and EMAIL_PASSWORD environment variables.");
         err.isEmailConfigError = true;
         throw err;
     }
@@ -128,7 +129,7 @@ export const sendPasswordResetEmail = async (to, name, resetUrl) => {
 export const sendWelcomeEmail = async (to, name) => {
     const transporter = getTransporter();
     const safeName = escapeHtml(name || "there");
-    const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+    const clientUrl = getPrimaryClientUrl();
     const safeDashboardUrl = escapeHtml(`${clientUrl}/login`);
     const html = wrapEmailLayout("Welcome to Scheduler", `
         <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#0f172a;">Welcome to Scheduler!</h1>

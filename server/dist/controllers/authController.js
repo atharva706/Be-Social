@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { User } from "../models/User.js";
-import { clearAuthCookie, generateOTP, generateResetToken, hashOTP, hashResetToken, isValidEmail, MAX_OTP_ATTEMPTS, normalizeEmail, OTP_EXPIRY_MS, OTP_RESEND_COOLDOWN_MS, RESET_TOKEN_EXPIRY_MS, sanitizeName, setAuthCookie, signAuthToken, validatePasswordStrength, verifyOTPHash, } from "../utils/authUtils.js";
+import { clearAuthCookie, generateOTP, generateResetToken, getPrimaryClientUrl, hashOTP, hashResetToken, isValidEmail, MAX_OTP_ATTEMPTS, normalizeEmail, OTP_EXPIRY_MS, OTP_RESEND_COOLDOWN_MS, RESET_TOKEN_EXPIRY_MS, sanitizeName, setAuthCookie, signAuthToken, validatePasswordStrength, verifyOTPHash, } from "../utils/authUtils.js";
 import { sendPasswordResetEmail, sendVerificationOTPEmail, sendWelcomeEmail, } from "../services/emailService.js";
 const BCRYPT_SALT_ROUNDS = 12;
 const formatPublicUser = (user) => ({
@@ -282,7 +282,7 @@ export const forgotPassword = async (req, res) => {
         user.resetPasswordTokenHash = hashedToken;
         user.resetPasswordExpiry = new Date(Date.now() + RESET_TOKEN_EXPIRY_MS);
         await user.save();
-        const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+        const clientUrl = getPrimaryClientUrl();
         const resetUrl = `${clientUrl}/reset-password/${rawToken}`;
         try {
             await sendPasswordResetEmail(user.email, user.name, resetUrl);

@@ -3,6 +3,7 @@ import getZernio from "../config/Zernio.js";
 import { User } from "../models/User.js";
 import { Account } from "../models/Account.js";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
+import { getPrimaryClientUrl } from "../utils/authUtils.js";
 
 // Helper to ensure user has a Zernio Profile
 const getOrCreateZernioProfile = async (user: any): Promise<string> => {
@@ -46,7 +47,7 @@ export const generateAuthUrl = async (req: AuthRequest, res: Response): Promise<
         const { platform } = req.params;
         const profileId = await getOrCreateZernioProfile(req.user);
 
-        const origin = req.headers.origin || process.env.CLIENT_URL;
+        const origin = (req.headers.origin || getPrimaryClientUrl()).replace(/\/+$/, "");
         const redirectUrl = `${origin}/accounts`;
 
         const zernio = getZernio();

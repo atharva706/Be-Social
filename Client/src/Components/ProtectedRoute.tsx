@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const FullScreenLoader = () => (
+export const FullScreenLoader = () => (
   <div className="flex h-screen items-center justify-center bg-[var(--ds-bg-canvas)]">
     <div
       role="status"

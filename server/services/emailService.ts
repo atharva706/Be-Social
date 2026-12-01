@@ -1,4 +1,5 @@
 import nodemailer, { Transporter } from "nodemailer";
+import { getPrimaryClientUrl } from "../utils/authUtils.js";
 
 let cachedTransporter: Transporter | null = null;
 
@@ -19,7 +20,7 @@ const getTransporter = (): Transporter => {
 
     if (!emailUser || !emailPass) {
         const err = new Error(
-            "Email service is not configured. Set EMAIL_USER and EMAIL_PASSWORD in server/.env"
+            "Email service is not configured. Set EMAIL_USER and EMAIL_PASSWORD environment variables."
         ) as Error & { isEmailConfigError?: boolean };
         err.isEmailConfigError = true;
         throw err;
@@ -162,7 +163,7 @@ export const sendPasswordResetEmail = async (
 export const sendWelcomeEmail = async (to: string, name: string): Promise<void> => {
     const transporter = getTransporter();
     const safeName = escapeHtml(name || "there");
-    const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+    const clientUrl = getPrimaryClientUrl();
     const safeDashboardUrl = escapeHtml(`${clientUrl}/login`);
 
     const html = wrapEmailLayout(

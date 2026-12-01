@@ -6,8 +6,16 @@ export const setUnauthorizedHandler = (handler: (() => void) | null) => {
     onUnauthorized = handler;
 };
 
+const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+
+if (import.meta.env.PROD && !rawBaseUrl) {
+    console.warn(
+        "VITE_API_BASE_URL is not configured; API requests will target the frontend origin."
+    );
+}
+
 const api = axios.create({
-    baseURL: import.meta.env.PROD ? import.meta.env.VITE_API_BASE_URL || "" : "",
+    baseURL: import.meta.env.PROD ? rawBaseUrl : "",
     withCredentials: true,
 });
 
