@@ -6,6 +6,7 @@ import {
     clearAuthCookie,
     generateOTP,
     generateResetToken,
+    getPrimaryClientUrl,
     hashOTP,
     hashResetToken,
     isValidEmail,
@@ -363,7 +364,7 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
         user.resetPasswordExpiry = new Date(Date.now() + RESET_TOKEN_EXPIRY_MS);
         await user.save();
 
-        const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+        const clientUrl = getPrimaryClientUrl();
         const resetUrl = `${clientUrl}/reset-password/${rawToken}`;
 
         try {

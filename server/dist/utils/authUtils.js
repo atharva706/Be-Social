@@ -74,9 +74,21 @@ export const signAuthToken = (userId, tokenVersion) => {
     const expiresIn = (process.env.JWT_EXPIRES_IN || "7d");
     return jwt.sign({ id: userId, tokenVersion }, getJwtSecret(), { expiresIn });
 };
+export const getAllowedClientOrigins = () => {
+    const raw = (process.env.CLIENT_URL || "http://localhost:5173").trim();
+    const origins = raw
+        .split(",")
+        .map((url) => url.trim().replace(/\/+$/, ""))
+        .filter(Boolean);
+    return origins.length > 0 ? origins : ["http://localhost:5173"];
+};
+export const getPrimaryClientUrl = () => {
+    return getAllowedClientOrigins()[0];
+};
 export const getAuthCookieOptions = () => {
-    const clientUrl = (process.env.CLIENT_URL || "").trim();
-    const isHttpsProduction = process.env.NODE_ENV === "production" && clientUrl.startsWith("https://");
+    const clientUrl = getPrimaryClientUrl();
+    const isProductionRuntime = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+    const isHttpsProduction = isProductionRuntime && clientUrl.startsWith("https://");
     return {
         httpOnly: true,
         secure: isHttpsProduction,

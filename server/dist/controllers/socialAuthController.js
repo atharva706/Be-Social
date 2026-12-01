@@ -1,6 +1,7 @@
 import getZernio from "../config/Zernio.js";
 import { User } from "../models/User.js";
 import { Account } from "../models/Account.js";
+import { getPrimaryClientUrl } from "../utils/authUtils.js";
 // Helper to ensure user has a Zernio Profile
 const getOrCreateZernioProfile = async (user) => {
     try {
@@ -36,7 +37,7 @@ export const generateAuthUrl = async (req, res) => {
         console.log("ZERNIO_API_KEY at runtime:", process.env.ZERNIO_API_KEY ? `${process.env.ZERNIO_API_KEY.slice(0, 10)}...` : "MISSING");
         const { platform } = req.params;
         const profileId = await getOrCreateZernioProfile(req.user);
-        const origin = req.headers.origin || process.env.CLIENT_URL;
+        const origin = (req.headers.origin || getPrimaryClientUrl()).replace(/\/+$/, "");
         const redirectUrl = `${origin}/accounts`;
         const zernio = getZernio();
         const result = await zernio.connect.getConnectUrl({

@@ -1,18 +1,20 @@
-import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { MotionConfig } from "framer-motion";
-import Home from "./Pages/Home";
 import Layout from "./Components/Layout";
-import { GuestRoute, ProtectedRoute } from "./Components/ProtectedRoute";
-import Login from "./Pages/Login";
-import Signup from "./Pages/Signup";
-import VerifyEmail from "./Pages/VerifyEmail";
-import ForgotPassword from "./Pages/ForgotPassword";
-import ResetPassword from "./Pages/ResetPassword";
-import Dashboard from "./Pages/Dashboard";
-import AIComposer from "./Pages/AIComposer";
-import Schedule from "./Pages/Scheduler";
-import Accounts from "./Pages/Accounts";
+import { FullScreenLoader, GuestRoute, ProtectedRoute } from "./Components/ProtectedRoute";
+
+const Home = lazy(() => import("./Pages/Home"));
+const Login = lazy(() => import("./Pages/Login"));
+const Signup = lazy(() => import("./Pages/Signup"));
+const VerifyEmail = lazy(() => import("./Pages/VerifyEmail"));
+const ForgotPassword = lazy(() => import("./Pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./Pages/ResetPassword"));
+const Dashboard = lazy(() => import("./Pages/Dashboard"));
+const AIComposer = lazy(() => import("./Pages/AIComposer"));
+const Schedule = lazy(() => import("./Pages/Scheduler"));
+const Accounts = lazy(() => import("./Pages/Accounts"));
 
 function App() {
     return (
@@ -29,26 +31,30 @@ function App() {
                     },
                 }}
             />
-            <Routes>
-                <Route path="/" element={<Home />} />
+            <Suspense fallback={<FullScreenLoader />}>
+                <Routes>
+                    <Route path="/" element={<Home />} />
 
-                <Route element={<GuestRoute />}>
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/signup" element={<Signup />} />
-                    <Route path="/verify-email" element={<VerifyEmail />} />
-                    <Route path="/forgot-password" element={<ForgotPassword />} />
-                    <Route path="/reset-password/:token" element={<ResetPassword />} />
-                </Route>
-
-                <Route element={<ProtectedRoute />}>
-                    <Route element={<Layout />}>
-                        <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/accounts" element={<Accounts />} />
-                        <Route path="/schedule" element={<Schedule />} />
-                        <Route path="/ai-composer" element={<AIComposer />} />
+                    <Route element={<GuestRoute />}>
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/signup" element={<Signup />} />
+                        <Route path="/verify-email" element={<VerifyEmail />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
+                        <Route path="/reset-password/:token" element={<ResetPassword />} />
                     </Route>
-                </Route>
-            </Routes>
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route element={<Layout />}>
+                            <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="/accounts" element={<Accounts />} />
+                            <Route path="/schedule" element={<Schedule />} />
+                            <Route path="/ai-composer" element={<AIComposer />} />
+                        </Route>
+                    </Route>
+
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+            </Suspense>
         </MotionConfig>
     );
 }

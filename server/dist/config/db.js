@@ -1,15 +1,48 @@
 import mongoose from "mongoose";
-// starts
+const globalForMongoose = globalThis;
+const cached = globalForMongoose.__mongooseCache ?? {
+    conn: null,
+    promise: null,
+    listenersRegistered: false,
+};
+globalForMongoose.__mongooseCache = cached;
 const connectDB = async () => {
-    try {
-        mongoose.connection.on("connected", async () => {
+    if (cached.conn && mongoose.connection.readyState === 1) {
+        return cached.conn;
+    }
+    const mongoUri = process.env.MONGODB_URI?.trim();
+    if (!mongoUri) {
+        throw new Error("MONGODB_URI environment variable is not configured");
+    }
+    if (!cached.listenersRegistered) {
+        mongoose.connection.on("connected", () => {
             console.log("MongoDB Database Connected");
         });
-        await mongoose.connect(process.env.MONGODB_URI);
+        mongoose.connection.on("error", (err) => {
+            console.error("MongoDB connection error:", err);
+        });
+        mongoose.connection.on("disconnected", () => {
+            cached.conn = null;
+        });
+        cached.listenersRegistered = true;
     }
-    catch (error) {
-        console.error(error);
-        process.exit(1);
+    if (!cached.promise) {
+        cached.promise = mongoose
+            .connect(mongoUri, {
+            serverSelectionTimeoutMS: 10000,
+            socketTimeoutMS: 45000,
+            maxPoolSize: 10,
+        })
+            .then((mongooseInstance) => {
+            cached.conn = mongooseInstance;
+            return mongooseInstance;
+        })
+            .catch((error) => {
+            cached.promise = null;
+            cached.conn = null;
+            throw error;
+        });
     }
+    return cached.promise;
 };
 export default connectDB;
