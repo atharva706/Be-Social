@@ -26,6 +26,7 @@ interface ScheduledPost {
   mediaType?: "image" | "video";
   scheduledFor: string;
   status: string;
+  errorMessage?: string;
   updatedAt: string;
 }
 
@@ -100,8 +101,12 @@ const Scheduler = () => {
     };
   }, [authLoading, isAuthenticated, fetchPosts]);
 
-  const scheduled = posts.filter((p) => p.status === "scheduled");
-  const published = posts.filter((p) => p.status === "published");
+  const scheduled = posts.filter(
+    (p) => p.status === "scheduled" || p.status === "publishing",
+  );
+  const published = posts.filter(
+    (p) => p.status === "published" || p.status === "failed",
+  );
 
   const togglePlatform = (id: string) =>
     setSelectedPlatforms((prev) =>
@@ -390,6 +395,9 @@ const Scheduler = () => {
                           {post.mediaType}
                         </Badge>
                       )}
+                      {post.status === "publishing" && (
+                        <Badge variant="primary">Publishing</Badge>
+                      )}
                       <span className="text-xs text-[var(--ds-text-muted)] tabular-nums">
                         {new Date(post.scheduledFor).toLocaleString()}
                       </span>
@@ -467,12 +475,19 @@ const Scheduler = () => {
                       <span className="text-xs text-[var(--ds-text-muted)] tabular-nums">
                         {new Date(post.updatedAt).toLocaleString()}
                       </span>
-                      <Badge variant="success">Published</Badge>
+                      <Badge variant={post.status === "failed" ? "accent" : "success"}>
+                        {post.status === "failed" ? "Failed" : "Published"}
+                      </Badge>
                     </div>
                   </div>
                   <p className="text-sm text-[var(--ds-text-secondary)] line-clamp-2">
                     {post.content}
                   </p>
+                  {post.status === "failed" && post.errorMessage && (
+                    <p className="mt-1.5 text-xs text-[var(--ds-accent)] line-clamp-2">
+                      {post.errorMessage}
+                    </p>
+                  )}
                 </div>
               ))
             )}
