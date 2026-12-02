@@ -1,6 +1,0 @@
-.agents/
-.kiro/
-.env
-.env.local
-.env.*.local
-!.env.example
