@@ -3,6 +3,7 @@ import { cloudinary } from "../config/cloudinary.js";
 import getZernio from "../config/Zernio.js";
 import { Generation } from "../models/Generation.js";
 import { Post } from "../models/Post.js";
+import { buildZernioPostBody, extractZernioFailureMessage, findConnectedZernioAccounts, recordPublishedActivity, syncUserDuePosts, } from "../services/schedulerService.js";
 const ZERNIO_MEDIA_TYPES = new Set([
     "image/jpeg",
     "image/jpg",
@@ -301,6 +302,12 @@ export const getGenerations = async (req, res) => {
 // GET /api/posts
 export const getPosts = async (req, res) => {
     try {
+        try {
+            await syncUserDuePosts(req.user._id);
+        }
+        catch (syncError) {
+            console.warn("syncUserDuePosts error during getPosts:", syncError?.message || syncError);
+        }
         const post = await Post.find({ user: req.user._id }).sort({ scheduledFor: 1 });
         res.json(post);
     }
@@ -332,7 +339,8 @@ export const schedulePosts = async (req, res) => {
             res.status(400).json({ message: "Select at least one platform" });
             return;
         }
-        if (!scheduledFor || isNaN(new Date(scheduledFor).getTime())) {
+        const scheduledDate = new Date(scheduledFor);
+        if (!scheduledFor || isNaN(scheduledDate.getTime())) {
             res.status(400).json({ message: "Valid scheduled date and time are required" });
             return;
         }
@@ -343,15 +351,54 @@ export const schedulePosts = async (req, res) => {
             mediaUrl = uploaded.mediaUrl;
             mediaType = uploaded.mediaType;
         }
+        let finalStatus = status || "scheduled";
+        let zernioPostId;
+        let publishedPlatforms = [];
+        if (finalStatus === "scheduled") {
+            const accounts = await findConnectedZernioAccounts(req.user._id, parsedPlatform);
+            if (accounts.length > 0) {
+                const payload = buildZernioPostBody({
+                    content,
+                    accounts,
+                    mediaUrl,
+                    mediaType,
+                    scheduledFor: scheduledDate,
+                });
+                const zernio = getZernio();
+                const response = await zernio.posts.createPost({
+                    body: payload,
+                });
+                if (response.error) {
+                    const errMsg = extractZernioFailureMessage(response);
+                    res.status(502).json({ message: `Zernio scheduling failed: ${errMsg}` });
+                    return;
+                }
+                const remotePost = response.data?.post || response.data;
+                zernioPostId = remotePost?._id || remotePost?.id;
+                if (remotePost?.status === "failed") {
+                    const errMsg = extractZernioFailureMessage(response.data, extractZernioFailureMessage(remotePost));
+                    res.status(502).json({ message: `Zernio publishing failed: ${errMsg}` });
+                    return;
+                }
+                if (remotePost?.status === "published" || remotePost?.status === "partial") {
+                    finalStatus = "published";
+                    publishedPlatforms = accounts.map((a) => a.platform);
+                }
+            }
+        }
         const post = await Post.create({
             user: req.user._id,
             content,
             platforms: parsedPlatform,
             mediaUrl,
             mediaType,
-            scheduledFor: new Date(scheduledFor),
-            status: status || "scheduled"
+            scheduledFor: scheduledDate,
+            status: finalStatus,
+            zernioPostId,
         });
+        if (finalStatus === "published") {
+            await recordPublishedActivity(req.user._id, post._id, publishedPlatforms.length > 0 ? publishedPlatforms : parsedPlatform);
+        }
         res.status(201).json(post);
     }
     catch (error) {

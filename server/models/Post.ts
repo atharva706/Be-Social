@@ -10,6 +10,8 @@ const postSchema = new mongoose.Schema({
 
     scheduledFor: { type: Date, required: true },
     status: { type: String, enum: ['draft', 'scheduled', 'publishing', "published", 'failed'], default: "scheduled" },
+    zernioPostId: { type: String },
+    errorMessage: { type: String },
 }, { timestamps: true })
 
 export const Post = mongoose.model("Post", postSchema);
