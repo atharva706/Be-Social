@@ -123,32 +123,39 @@ function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Welcome Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ds-text-primary)]">
-            {getGreeting()}
-            {firstName ? `, ${firstName}` : ""}
-          </h2>
-          <p className="text-[var(--ds-text-secondary)] text-sm mt-1">
-            Here&apos;s what is happening across your connected social channels today.
-          </p>
-        </div>
+      <div className="relative overflow-hidden rounded-2xl home-stone-gradient border border-[var(--ds-border-subtle)] p-6 sm:p-7">
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none home-grain-overlay" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[var(--ds-text-primary)]">
+              {getGreeting()}
+              {firstName ? (
+                <span className="text-[var(--ds-text-display-muted)]">, {firstName}</span>
+              ) : (
+                ""
+              )}
+            </h2>
+            <p className="text-[var(--ds-text-secondary)] text-sm mt-1">
+              Here&apos;s what is happening across your connected social channels today.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to="/ai-composer"
-            className={buttonClasses({ variant: "secondary", size: "sm" })}
-          >
-            <Wand2Icon className="size-4 text-[var(--ds-primary-text)]" aria-hidden="true" />
-            AI Composer
-          </Link>
-          <Link
-            to="/schedule"
-            className={buttonClasses({ variant: "primary", size: "sm" })}
-          >
-            <CalendarPlusIcon className="size-4" aria-hidden="true" />
-            Schedule Post
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/ai-composer"
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
+            >
+              <Wand2Icon className="size-4 text-[var(--ds-primary-text)]" aria-hidden="true" />
+              AI Composer
+            </Link>
+            <Link
+              to="/schedule"
+              className={buttonClasses({ variant: "primary", size: "sm" })}
+            >
+              <CalendarPlusIcon className="size-4" aria-hidden="true" />
+              Schedule Post
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -170,7 +177,7 @@ function Dashboard() {
           : statCards.map((card) => (
               <Card key={card.label} interactive className="flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between">
-                  <div className="size-10 rounded-lg bg-[var(--ds-primary-soft)] text-[var(--ds-primary-text)] flex items-center justify-center">
+                  <div className="size-10 rounded-[10px] bg-[var(--ds-bg-surface-muted)] text-[var(--ds-primary-text)] flex items-center justify-center">
                     <card.icon className="size-5" aria-hidden="true" />
                   </div>
                   <Badge variant="neutral">

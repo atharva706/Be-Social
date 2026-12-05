@@ -6,9 +6,9 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--ds-primary)] text-white hover:bg-[var(--ds-primary-hover)] shadow-[var(--ds-shadow-sm)] hover:shadow-[0_6px_20px_rgba(220,38,38,0.28)] border border-transparent",
+    "bg-[var(--ds-primary)] text-white hover:bg-[var(--ds-primary-hover)] shadow-[var(--ds-shadow-sm)] hover:shadow-[0_6px_20px_rgba(84,72,199,0.28)] border border-transparent",
   secondary:
-    "bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] border border-[var(--ds-border-strong)] hover:bg-[var(--ds-bg-surface-muted)] shadow-[var(--ds-shadow-sm)]",
+    "bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] border border-[var(--ds-border-subtle)] hover:bg-[var(--ds-bg-surface-muted)] shadow-[var(--ds-shadow-sm)]",
   ghost:
     "bg-transparent text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] border border-transparent",
   danger:
@@ -16,9 +16,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3.5 text-sm gap-1.5 rounded-lg",
-  md: "h-10 px-5 text-sm gap-2 rounded-lg",
-  lg: "h-12 px-7 text-[15px] gap-2 rounded-xl",
+  sm: "h-9 px-4 text-[13px] gap-1.5 rounded-[10px]",
+  md: "h-10 px-5 text-[13.5px] gap-2 rounded-[10px]",
+  lg: "h-11 px-6 text-sm gap-2 rounded-[10px]",
 };
 
 /**

@@ -1,6 +1,4 @@
 import { QuoteIcon } from "lucide-react";
-import { Badge } from "./ui/Badge";
-import { Card } from "./ui/Card";
 import { Reveal, StaggerGroup, StaggerItem } from "./ui/Motion";
 
 const TESTIMONIALS = [
@@ -29,49 +27,50 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section id="testimonials" className="py-20 sm:py-24 bg-[var(--ds-bg-canvas)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="max-w-2xl mx-auto text-center mb-14">
-          <Badge variant="neutral" className="mb-4">
+    <section id="testimonials" className="py-20 sm:py-24 bg-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="max-w-2xl mb-12">
+          <p className="text-[13px] font-medium text-[#5448C7] tracking-[-0.01em] mb-3">
             Testimonials
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ds-text-primary)]">
-            Trusted by creators and modern teams
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1]">
+            <span className="text-[#1D2124]">Trusted by creators </span>
+            <span className="text-[#60615B]">and modern teams.</span>
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[var(--ds-text-secondary)] leading-relaxed">
+          <p className="mt-4 text-[15px] sm:text-base text-[#6F6F6F] leading-relaxed">
             See how solo builders and marketing teams keep their channels active without burnout.
           </p>
         </Reveal>
 
-        <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {TESTIMONIALS.map((item) => (
             <StaggerItem key={item.author}>
-              <Card interactive className="h-full flex flex-col justify-between">
+              <div className="h-full flex flex-col justify-between rounded-xl p-6 bg-[#FDFDFD] border border-[#1D2124]/10 shadow-[0_1px_2px_rgba(29,33,36,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(29,33,36,0.07)] hover:border-[#1D2124]/18">
                 <div>
                   <QuoteIcon
-                    className="size-5 text-[var(--ds-primary-text)] opacity-80 mb-4"
+                    className="size-5 text-[#5448C7] opacity-80 mb-4"
                     aria-hidden="true"
                   />
-                  <blockquote className="text-sm sm:text-[15px] text-[var(--ds-text-primary)] leading-relaxed">
-                    "{item.quote}"
+                  <blockquote className="text-sm sm:text-[15px] text-[#1D2124] leading-relaxed">
+                    &ldquo;{item.quote}&rdquo;
                   </blockquote>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[var(--ds-border-subtle)] flex items-center gap-3">
+                <div className="mt-6 pt-5 border-t border-[#1D2124]/10 flex items-center gap-3">
                   <div
                     aria-hidden="true"
-                    className="size-9 rounded-full bg-[var(--ds-primary-soft)] text-[var(--ds-primary-text)] font-semibold text-xs flex items-center justify-center shrink-0"
+                    className="size-9 rounded-full bg-[#ECEBE7] text-[#1D2124] font-semibold text-xs flex items-center justify-center shrink-0"
                   >
                     {item.initials}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[var(--ds-text-primary)] truncate">
+                    <div className="text-sm font-semibold text-[#1D2124] truncate">
                       {item.author}
                     </div>
-                    <div className="text-xs text-[var(--ds-text-muted)] truncate">{item.role}</div>
+                    <div className="text-xs text-[#6F6F6F] truncate">{item.role}</div>
                   </div>
                 </div>
-              </Card>
+              </div>
             </StaggerItem>
           ))}
         </StaggerGroup>

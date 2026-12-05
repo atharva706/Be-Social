@@ -30,7 +30,7 @@ const Layout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const meta = PAGE_TITLES[location.pathname] || {
-    title: "Be Social",
+    title: "BeSocial.",
     subtitle: "Manage and automate your social presence",
   };
 
@@ -40,7 +40,7 @@ const Layout = () => {
       {isMobileMenuOpen && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 md:hidden"
+          className="fixed inset-0 bg-black/45 backdrop-blur-xs z-40 md:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
@@ -48,19 +48,19 @@ const Layout = () => {
       <Sidebar isOpen={isMobileMenuOpen} setIsOpen={setIsMobileMenuOpen} />
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="h-16 shrink-0 bg-[var(--ds-bg-surface)] border-b border-[var(--ds-border-subtle)] flex items-center justify-between px-4 md:px-8 gap-4">
+        <header className="h-16 sm:h-[70px] shrink-0 bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-subtle)] flex items-center justify-between px-4 md:px-8 gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               aria-label="Open navigation menu"
-              className="md:hidden inline-flex items-center justify-center size-9 rounded-lg border border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center size-9 rounded-[10px] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] cursor-pointer"
               onClick={() => setIsMobileMenuOpen(true)}
             >
               <MenuIcon className="size-5" aria-hidden="true" />
             </button>
 
             <div className="min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--ds-text-primary)] truncate">
+              <h1 className="font-display text-base sm:text-lg font-bold tracking-[-0.025em] text-[var(--ds-text-primary)] truncate">
                 {meta.title}
               </h1>
               <p className="text-xs text-[var(--ds-text-muted)] hidden sm:block truncate">
@@ -74,7 +74,7 @@ const Layout = () => {
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="inline-flex items-center justify-center size-9 rounded-lg border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center size-9 rounded-[10px] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] transition-colors cursor-pointer shrink-0"
           >
             {theme === "dark" ? (
               <SunIcon className="size-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ const Layout = () => {
           </button>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 sm:p-6 md:p-8">
+        <main className="flex-1 overflow-auto p-4 sm:p-6 md:p-8 bg-[var(--ds-bg-stone-soft)]">
           <MountFade key={location.pathname} y={8} className="max-w-6xl mx-auto">
             <Outlet />
           </MountFade>

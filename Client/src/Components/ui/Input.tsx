@@ -41,7 +41,7 @@ export const Input: React.FC<InputProps> = ({
         <input
           id={inputId}
           className={[
-            "w-full h-11 rounded-lg bg-[var(--ds-bg-surface-muted)] border text-sm text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-muted)]",
+            "w-full h-11 rounded-[10px] bg-[var(--ds-bg-stone-soft)] border text-sm text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-muted)]",
             "transition-colors duration-150",
             "focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)]",
             "disabled:opacity-60 disabled:cursor-not-allowed",

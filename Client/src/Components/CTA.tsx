@@ -1,67 +1,50 @@
 import { Link } from "react-router-dom";
-import { ArrowRightIcon } from "lucide-react";
-import { Badge } from "./ui/Badge";
-import { buttonClasses } from "./ui/Button";
+import { ArrowDownIcon, ArrowUpRightIcon } from "lucide-react";
 import { Reveal } from "./ui/Motion";
 
 export default function CTA() {
   return (
-    <section className="py-20 sm:py-24 bg-[var(--ds-bg-canvas)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-12 sm:py-16 bg-white">
+      <div className="px-2.5 sm:px-4 lg:px-6">
         <Reveal>
-          <div className="relative rounded-2xl overflow-hidden px-6 py-14 sm:px-14 sm:py-20 text-center bg-[var(--ds-bg-surface)] border border-[var(--ds-primary-border)] shadow-[var(--ds-shadow-md)]">
-            {/* Subtle corner radial accents */}
-            <div
-              aria-hidden="true"
-              className="absolute -top-24 -right-24 size-80 rounded-full pointer-events-none bg-[radial-gradient(circle,var(--ds-primary-soft)_0%,transparent_70%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute -bottom-24 -left-24 size-72 rounded-full pointer-events-none bg-[radial-gradient(circle,var(--ds-accent-soft)_0%,transparent_70%)]"
-            />
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-[22px] home-stone-gradient">
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none home-grain-overlay" />
 
-            <div className="relative max-w-2xl mx-auto">
-              <Badge variant="primary" className="mb-6">
-                Ready to grow?
-              </Badge>
+            <div className="relative max-w-5xl mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-22">
+              <p className="text-[13px] font-medium text-[#60615B] tracking-[-0.01em] mb-4">
+                Ready to publish smarter?
+              </p>
 
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[var(--ds-text-primary)] leading-[1.12]">
-                Automate your social media{" "}
-                <span className="text-[var(--ds-primary-text)]">today</span>
+              <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06] max-w-2xl">
+                <span className="block text-[#1D2124]">Automate your social media</span>
+                <span className="block text-[#60615B]">with BeSocial.</span>
               </h2>
 
-              <p className="mt-5 text-base sm:text-lg text-[var(--ds-text-secondary)] leading-relaxed">
+              <p className="mt-5 text-[15px] sm:text-base text-[#6F6F6F] max-w-xl leading-relaxed">
                 Join creators and teams who rely on Be Social to draft better posts, stay on
                 schedule, and grow their audience without the daily scramble.
               </p>
 
-              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   to="/signup"
-                  className={buttonClasses({
-                    variant: "primary",
-                    size: "lg",
-                    className: "w-full sm:w-auto",
-                  })}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[10px] bg-[#5448C7] hover:bg-[#463AB6] text-white text-[13.5px] font-medium shadow-[0_2px_10px_rgba(84,72,199,0.22)] transition-all duration-150 active:scale-[0.98]"
                 >
-                  Get Started Free
-                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  Start building
+                  <ArrowUpRightIcon className="size-4" aria-hidden="true" />
                 </Link>
                 <a
                   href="#pricing"
-                  className={buttonClasses({
-                    variant: "secondary",
-                    size: "lg",
-                    className: "w-full sm:w-auto",
-                  })}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[10px] bg-[#FDFDFD] hover:bg-white text-[#1D2124] border border-[#1D2124]/8 text-[13.5px] font-medium shadow-[0_1px_2px_rgba(29,33,36,0.05)] transition-all duration-150 active:scale-[0.98]"
                 >
-                  View Pricing
+                  View pricing
+                  <ArrowDownIcon className="size-3.5 text-[#545652]" aria-hidden="true" />
                 </a>
               </div>
 
-              <p className="mt-5 text-xs font-medium text-[var(--ds-text-muted)]">
-                No credit card required · Cancel anytime
-              </p>
+              <div className="mt-12 pt-5 border-t border-[#1D2124]/10 text-[11.5px] font-medium text-[#6F6F6F]">
+                No credit card required · Free plan available · Cancel anytime
+              </div>
             </div>
           </div>
         </Reveal>
