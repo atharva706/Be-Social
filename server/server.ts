@@ -4,17 +4,21 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import multer from "multer";
+
 import connectDB from "./config/db.js";
+
 import authRouter from "./routes/authRoutes.js";
 import socialAuthRouter from "./routes/socialAuthRoutes.js";
 import accountRouter from "./routes/accountRoutes.js";
 import postRouter from "./routes/postRoutes.js";
 import activityRouter from "./routes/activityRoutes.js";
 import cronRouter from "./routes/cronRoutes.js";
+
 import { initScheduler } from "./services/schedulerService.js";
 import { getAllowedClientOrigins } from "./utils/authUtils.js";
 
 const app = express();
+
 const isProduction =
     process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
 

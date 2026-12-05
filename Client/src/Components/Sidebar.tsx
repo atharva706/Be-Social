@@ -7,7 +7,6 @@ import {
   Wand2Icon,
   XIcon,
 } from "lucide-react";
-import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 
 const NAV_ITEMS = [
@@ -37,43 +36,32 @@ const Sidebar = ({
   return (
     <aside
       aria-label="Workspace navigation"
-      className={`fixed inset-y-0 left-0 z-50 w-64 bg-[var(--ds-bg-surface)] border-r border-[var(--ds-border-subtle)] flex flex-col h-full transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-50 w-64 bg-[var(--ds-bg-stone-soft)] border-r border-[var(--ds-border-subtle)] flex flex-col h-full transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      {/* Top brand accent */}
-      <div
-        aria-hidden="true"
-        className="h-[2px] w-full bg-gradient-to-r from-[var(--ds-primary)] via-[var(--ds-primary)]/60 to-transparent"
-      />
-
       {/* Brand */}
-      <div className="px-5 py-4 flex items-center justify-between border-b border-[var(--ds-border-subtle)]">
+      <div className="h-16 sm:h-[70px] px-5 flex items-center justify-between border-b border-[var(--ds-border-subtle)] bg-[var(--ds-bg-canvas)]">
         <Link
           to="/"
           onClick={() => setIsOpen(false)}
-          className="group flex items-center gap-2.5 rounded-lg"
+          className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--ds-text-primary)] hover:opacity-80 transition-opacity"
         >
-          <span className="size-8 rounded-lg bg-[var(--ds-primary-soft)] border border-[var(--ds-primary-border)] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-            <img src={logo} alt="Be Social logo" className="size-5 object-contain" />
-          </span>
-          <span className="font-display text-lg font-extrabold tracking-tight text-[var(--ds-text-primary)]">
-            Be <span className="text-[var(--ds-primary-text)]">Social</span>
-          </span>
+          BeSocial.
         </Link>
 
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Close navigation sidebar"
-          className="md:hidden inline-flex items-center justify-center size-8 rounded-lg text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] cursor-pointer"
+          className="md:hidden inline-flex items-center justify-center size-8 rounded-[10px] text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] cursor-pointer"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* Nav section label */}
-      <div className="px-5 pt-5 pb-2">
+      <div className="px-5 pt-6 pb-2">
         <span className="text-[11px] font-semibold text-[var(--ds-text-muted)] uppercase tracking-wider">
           Workspace
         </span>
@@ -90,9 +78,9 @@ const Sidebar = ({
               to={item.path}
               end={item.path === "/dashboard"}
               onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 border ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-[13.5px] font-medium transition-all duration-150 border ${
                 isActive
-                  ? "bg-[var(--ds-primary-soft)] text-[var(--ds-primary-text)] border-[var(--ds-primary-border)]"
+                  ? "bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] border-[var(--ds-border-subtle)] shadow-[var(--ds-shadow-sm)]"
                   : "text-[var(--ds-text-secondary)] hover:bg-[var(--ds-bg-surface-muted)] border-transparent hover:text-[var(--ds-text-primary)]"
               }`}
             >
@@ -104,7 +92,7 @@ const Sidebar = ({
               />
               <span>{item.name}</span>
               {isActive && (
-                <span className="ml-auto w-1 h-4 rounded-full bg-[var(--ds-primary)]" />
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[var(--ds-primary)]" />
               )}
             </NavLink>
           );
@@ -113,7 +101,7 @@ const Sidebar = ({
 
       {/* User Footer */}
       <div className="p-3.5 border-t border-[var(--ds-border-subtle)] space-y-1.5">
-        <div className="flex items-center gap-3 p-2 rounded-xl bg-[var(--ds-bg-surface-muted)]/60">
+        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] shadow-[var(--ds-shadow-sm)]">
           <div className="size-8 rounded-full bg-[var(--ds-primary)] flex items-center justify-center text-white text-xs font-semibold shrink-0">
             {user?.name?.charAt(0).toUpperCase() || "U"}
           </div>
@@ -130,7 +118,7 @@ const Sidebar = ({
 
         <button
           type="button"
-          className="flex items-center gap-2.5 px-3 py-2 w-full rounded-lg text-sm font-medium text-[var(--ds-text-secondary)] hover:bg-[var(--ds-primary-soft)] hover:text-[var(--ds-primary-text)] transition-colors duration-150 cursor-pointer"
+          className="flex items-center gap-2.5 px-3 py-2 w-full rounded-[10px] text-[13.5px] font-medium text-[var(--ds-text-secondary)] hover:bg-[var(--ds-bg-surface-muted)] hover:text-[var(--ds-text-primary)] transition-colors duration-150 cursor-pointer"
           onClick={handleSignOut}
         >
           <LogOutIcon className="size-4 shrink-0" aria-hidden="true" />

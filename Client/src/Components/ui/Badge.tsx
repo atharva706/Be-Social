@@ -1,6 +1,6 @@
 import React from "react";
 
-export type BadgeVariant = "primary" | "accent" | "neutral" | "success";
+export type BadgeVariant = "primary" | "accent" | "neutral" | "success" | "error";
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
   primary:
@@ -11,6 +11,8 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
     "bg-[var(--ds-bg-surface-muted)] text-[var(--ds-text-secondary)] border-[var(--ds-border-subtle)]",
   success:
     "bg-[var(--ds-success-soft)] text-[var(--ds-success)] border-transparent",
+  error:
+    "bg-[var(--ds-error-soft)] text-[var(--ds-error)] border-transparent",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {

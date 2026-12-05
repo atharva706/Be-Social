@@ -27,7 +27,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="size-12 rounded-xl bg-[var(--ds-primary-soft)] text-[var(--ds-primary-text)] flex items-center justify-center mb-3.5">
+      <div className="size-12 rounded-[12px] bg-[var(--ds-bg-surface-muted)] text-[var(--ds-primary-text)] flex items-center justify-center mb-3.5">
         {icon}
       </div>
       <h3 className="font-display text-sm font-semibold text-[var(--ds-text-primary)]">{title}</h3>

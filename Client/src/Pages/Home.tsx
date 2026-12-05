@@ -9,7 +9,7 @@ import Footer from "../Components/Footer";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] font-sans">
+    <div className="home-theme min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] antialiased">
       <Navbar />
       <main className="flex-1">
         <Hero />

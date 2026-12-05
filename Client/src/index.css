@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-primary: var(--ds-primary);
   --color-primary-hover: var(--ds-primary-hover);
@@ -15,74 +15,84 @@
 }
 
 :root {
-  /* Brand: Red + White (Light Mode) */
-  --ds-primary: #dc2626;
-  --ds-primary-hover: #b91c1c;
-  --ds-primary-text: #dc2626;
-  --ds-primary-soft: rgba(220, 38, 38, 0.08);
-  --ds-primary-border: rgba(220, 38, 38, 0.24);
-  --ds-accent: #b91c1c;
-  --ds-accent-soft: rgba(185, 28, 28, 0.08);
+  /* Brand: Editorial Warm Stone + White + Indigo (#5448C7) */
+  --ds-primary: #5448c7;
+  --ds-primary-hover: #463ab6;
+  --ds-primary-text: #5448c7;
+  --ds-primary-soft: rgba(84, 72, 199, 0.09);
+  --ds-primary-border: rgba(84, 72, 199, 0.24);
+  --ds-accent: #5448c7;
+  --ds-accent-soft: rgba(84, 72, 199, 0.09);
 
   /* Surfaces */
   --ds-bg-canvas: #ffffff;
-  --ds-bg-surface: #ffffff;
+  --ds-bg-surface: #fdfdfd;
   --ds-bg-surface-elevated: #ffffff;
-  --ds-bg-surface-muted: #f5f5f5;
-  --ds-bg-glass: rgba(255, 255, 255, 0.86);
+  --ds-bg-surface-muted: #ecebe7;
+  --ds-bg-stone: #ecebe7;
+  --ds-bg-stone-soft: #f4f3f0;
+  --ds-bg-stone-deep: #dfded9;
+  --ds-bg-stone-shadow: #d5d4d0;
+  --ds-bg-glass: rgba(255, 255, 255, 0.92);
 
   /* Borders */
-  --ds-border-subtle: #e5e5e5;
-  --ds-border-strong: #d4d4d4;
+  --ds-border-subtle: rgba(29, 33, 36, 0.1);
+  --ds-border-strong: rgba(29, 33, 36, 0.18);
 
-  /* Text (WCAG AA compliant) */
-  --ds-text-primary: #111111;
-  --ds-text-secondary: #404040;
-  --ds-text-muted: #666666;
+  /* Text */
+  --ds-text-primary: #1d2124;
+  --ds-text-display-muted: #60615b;
+  --ds-text-secondary: #545652;
+  --ds-text-muted: #6f6f6f;
 
   /* Semantic */
-  --ds-success: #059669;
-  --ds-success-soft: rgba(5, 150, 105, 0.1);
-  --ds-warning: #d97706;
-  --ds-warning-soft: rgba(217, 119, 6, 0.1);
-  --ds-error: #dc2626;
-  --ds-error-soft: rgba(220, 38, 38, 0.1);
+  --ds-success: #16805a;
+  --ds-success-soft: rgba(22, 128, 90, 0.1);
+  --ds-warning: #c27803;
+  --ds-warning-soft: rgba(194, 120, 3, 0.1);
+  --ds-error: #c23b3b;
+  --ds-error-soft: rgba(194, 59, 59, 0.1);
   --ds-info: #0284c7;
   --ds-info-soft: rgba(2, 132, 199, 0.1);
 
   /* Radius & Shadows */
-  --ds-radius-card: 0.75rem;
-  --ds-radius-control: 0.5rem;
-  --ds-shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05);
-  --ds-shadow-md: 0 4px 12px rgba(17, 17, 17, 0.06), 0 1px 3px rgba(17, 17, 17, 0.04);
-  --ds-shadow-lg: 0 14px 36px rgba(17, 17, 17, 0.09), 0 4px 12px rgba(17, 17, 17, 0.04);
+  --ds-radius-card: 0.875rem;
+  --ds-radius-control: 0.625rem;
+  --ds-shadow-sm: 0 1px 2px rgba(29, 33, 36, 0.05);
+  --ds-shadow-md: 0 8px 24px rgba(29, 33, 36, 0.07), 0 2px 6px rgba(29, 33, 36, 0.04);
+  --ds-shadow-lg: 0 20px 48px rgba(29, 33, 36, 0.1), 0 6px 16px rgba(29, 33, 36, 0.05);
 }
 
 .dark {
-  /* Brand: Red + Black (Dark Mode) */
-  --ds-primary: #dc2626;
-  --ds-primary-hover: #b91c1c;
-  --ds-primary-text: #f87171;
-  --ds-primary-soft: rgba(239, 68, 68, 0.14);
-  --ds-primary-border: rgba(248, 113, 113, 0.28);
-  --ds-accent: #f87171;
-  --ds-accent-soft: rgba(248, 113, 113, 0.14);
+  /* Harmonized Warm Charcoal + Indigo Dark Mode */
+  --ds-primary: #6c60df;
+  --ds-primary-hover: #5b4fd0;
+  --ds-primary-text: #9d94f5;
+  --ds-primary-soft: rgba(108, 96, 223, 0.16);
+  --ds-primary-border: rgba(157, 148, 245, 0.3);
+  --ds-accent: #9d94f5;
+  --ds-accent-soft: rgba(157, 148, 245, 0.14);
 
   /* Surfaces */
-  --ds-bg-canvas: #09090b;
-  --ds-bg-surface: #111113;
-  --ds-bg-surface-elevated: #18181b;
-  --ds-bg-surface-muted: #18181b;
-  --ds-bg-glass: rgba(9, 9, 11, 0.85);
+  --ds-bg-canvas: #141517;
+  --ds-bg-surface: #1b1c1f;
+  --ds-bg-surface-elevated: #222428;
+  --ds-bg-surface-muted: #24262a;
+  --ds-bg-stone: #1f2023;
+  --ds-bg-stone-soft: #191a1d;
+  --ds-bg-stone-deep: #26282c;
+  --ds-bg-stone-shadow: #111214;
+  --ds-bg-glass: rgba(20, 21, 23, 0.88);
 
   /* Borders */
   --ds-border-subtle: rgba(255, 255, 255, 0.1);
-  --ds-border-strong: rgba(255, 255, 255, 0.2);
+  --ds-border-strong: rgba(255, 255, 255, 0.19);
 
-  /* Text (WCAG AA compliant) */
-  --ds-text-primary: #fafafa;
-  --ds-text-secondary: #d4d4d8;
-  --ds-text-muted: #a1a1aa;
+  /* Text */
+  --ds-text-primary: #f4f4f2;
+  --ds-text-display-muted: #a6a7a1;
+  --ds-text-secondary: #cfcfca;
+  --ds-text-muted: #989892;
 
   /* Semantic */
   --ds-success: #34d399;
@@ -96,7 +106,7 @@
 
   /* Shadows */
   --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --ds-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.35);
+  --ds-shadow-md: 0 8px 20px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
   --ds-shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.45);
 }
 
@@ -141,4 +151,94 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Home.tsx always uses the exact editorial light warm-stone palette */
+.home-theme,
+.dark .home-theme {
+  --ds-primary: #5448c7;
+  --ds-primary-hover: #463ab6;
+  --ds-primary-text: #5448c7;
+  --ds-primary-soft: rgba(84, 72, 199, 0.09);
+  --ds-primary-border: rgba(84, 72, 199, 0.24);
+  --ds-accent: #5448c7;
+  --ds-accent-soft: rgba(84, 72, 199, 0.09);
+
+  --ds-bg-canvas: #ffffff;
+  --ds-bg-surface: #fdfdfd;
+  --ds-bg-surface-elevated: #ffffff;
+  --ds-bg-surface-muted: #ecebe7;
+  --ds-bg-stone: #ecebe7;
+  --ds-bg-stone-soft: #f4f3f0;
+  --ds-bg-stone-deep: #dfded9;
+  --ds-bg-stone-shadow: #d5d4d0;
+  --ds-bg-glass: rgba(255, 255, 255, 0.92);
+
+  --ds-border-subtle: rgba(29, 33, 36, 0.1);
+  --ds-border-strong: rgba(29, 33, 36, 0.18);
+
+  --ds-text-primary: #1d2124;
+  --ds-text-display-muted: #60615b;
+  --ds-text-secondary: #545652;
+  --ds-text-muted: #6f6f6f;
+
+  --ds-success: #16805a;
+  --ds-success-soft: rgba(22, 128, 90, 0.1);
+
+  --ds-shadow-sm: 0 1px 2px rgba(29, 33, 36, 0.05);
+  --ds-shadow-md: 0 8px 24px rgba(29, 33, 36, 0.07), 0 2px 6px rgba(29, 33, 36, 0.04);
+  --ds-shadow-lg: 0 20px 48px rgba(29, 33, 36, 0.1), 0 6px 16px rgba(29, 33, 36, 0.05);
+
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  background-color: #ffffff;
+  color: #1d2124;
+  color-scheme: light;
+}
+
+.home-stone-gradient {
+  background-color: #e6e5e1;
+  background-image:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.42) 34%,
+      rgba(255, 255, 255, 0.18) 49%,
+      rgba(29, 33, 36, 0.045) 66%,
+      rgba(29, 33, 36, 0.085) 100%
+    ),
+    radial-gradient(ellipse 65% 65% at 52% 18%, #efeee9 0%, #e5e4e0 55%, #d6d5d1 100%);
+}
+
+.dark .home-stone-gradient {
+  background-color: #1b1c1f;
+  background-image:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.06) 36%,
+      rgba(0, 0, 0, 0.18) 70%,
+      rgba(0, 0, 0, 0.3) 100%
+    ),
+    radial-gradient(ellipse 65% 65% at 52% 18%, #25272b 0%, #1d1e22 55%, #16171a 100%);
+}
+
+/* Force light stone gradient inside .home-theme even when html has .dark */
+.dark .home-theme .home-stone-gradient {
+  background-color: #e6e5e1;
+  background-image:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.42) 34%,
+      rgba(255, 255, 255, 0.18) 49%,
+      rgba(29, 33, 36, 0.045) 66%,
+      rgba(29, 33, 36, 0.085) 100%
+    ),
+    radial-gradient(ellipse 65% 65% at 52% 18%, #efeee9 0%, #e5e4e0 55%, #d6d5d1 100%);
+}
+
+.home-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: multiply;
 }

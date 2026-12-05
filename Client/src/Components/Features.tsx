@@ -6,8 +6,6 @@ import {
   SlidersHorizontalIcon,
   Wand2Icon,
 } from "lucide-react";
-import { Badge } from "./ui/Badge";
-import { Card } from "./ui/Card";
 import { Reveal, StaggerGroup, StaggerItem } from "./ui/Motion";
 
 const FEATURES = [
@@ -58,51 +56,55 @@ const INSIGHTS = [
 
 export default function Features() {
   return (
-    <section id="features" className="py-20 sm:py-24 bg-[var(--ds-bg-canvas)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="features" className="py-20 sm:py-24 bg-white border-t border-[#1D2124]/10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Key product insights strip */}
         <Reveal className="mb-16">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {INSIGHTS.map((item) => (
-              <Card key={item.value} padding="md" className="text-left">
-                <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ds-primary-text)]">
+              <div
+                key={item.value}
+                className="rounded-xl p-5 bg-[#F4F3F0]/80 border border-[#1D2124]/8 text-left"
+              >
+                <div className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#5448C7]">
                   {item.value}
                 </div>
-                <p className="mt-1.5 text-xs sm:text-sm text-[var(--ds-text-secondary)] leading-snug">
+                <p className="mt-1.5 text-xs sm:text-sm text-[#6F6F6F] leading-snug">
                   {item.label}
                 </p>
-              </Card>
+              </div>
             ))}
           </div>
         </Reveal>
 
-        <Reveal className="max-w-2xl mx-auto text-center mb-14">
-          <Badge variant="neutral" className="mb-4">
+        <Reveal className="max-w-2xl mb-12">
+          <p className="text-[13px] font-medium text-[#5448C7] tracking-[-0.01em] mb-3">
             Features
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ds-text-primary)]">
-            Everything you need to stay consistent
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1]">
+            <span className="text-[#1D2124]">Everything you need </span>
+            <span className="text-[#60615B]">to stay consistent.</span>
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[var(--ds-text-secondary)] leading-relaxed">
+          <p className="mt-4 text-[15px] sm:text-base text-[#6F6F6F] leading-relaxed">
             Built for creators, founders, and lean marketing teams who want high-craft output
             without tab overload.
           </p>
         </Reveal>
 
-        <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {FEATURES.map((feature) => (
             <StaggerItem key={feature.title}>
-              <Card interactive className="h-full flex flex-col">
-                <div className="size-10 rounded-lg bg-[var(--ds-primary-soft)] text-[var(--ds-primary-text)] flex items-center justify-center mb-5">
+              <div className="h-full flex flex-col rounded-xl p-6 bg-[#FDFDFD] border border-[#1D2124]/10 shadow-[0_1px_2px_rgba(29,33,36,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(29,33,36,0.07)] hover:border-[#1D2124]/18">
+                <div className="size-10 rounded-[10px] bg-[#5448C7]/10 text-[#5448C7] flex items-center justify-center mb-5">
                   <feature.icon className="size-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-lg font-semibold text-[var(--ds-text-primary)] tracking-tight">
+                <h3 className="font-display text-lg font-semibold text-[#1D2124] tracking-[-0.02em]">
                   {feature.title}
                 </h3>
-                <p className="mt-2 text-sm text-[var(--ds-text-secondary)] leading-relaxed">
+                <p className="mt-2 text-sm text-[#6F6F6F] leading-relaxed">
                   {feature.description}
                 </p>
-              </Card>
+              </div>
             </StaggerItem>
           ))}
         </StaggerGroup>

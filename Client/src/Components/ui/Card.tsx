@@ -25,7 +25,7 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       className={[
-        "rounded-xl bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] shadow-[var(--ds-shadow-sm)]",
+        "rounded-2xl bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)] shadow-[var(--ds-shadow-sm)]",
         interactive
           ? "transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--ds-shadow-md)] hover:border-[var(--ds-border-strong)]"
           : "",

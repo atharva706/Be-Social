@@ -195,7 +195,7 @@ const Scheduler = () => {
                       type="button"
                       aria-pressed={active}
                       aria-label={p.name}
-                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-all duration-150 cursor-pointer ${
+                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-[10px] border text-xs font-medium transition-all duration-150 cursor-pointer ${
                         active
                           ? "bg-[var(--ds-primary-soft)] border-[var(--ds-primary-border)] text-[var(--ds-primary-text)]"
                           : "bg-[var(--ds-bg-surface)] border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-border-strong)] hover:text-[var(--ds-text-primary)]"
@@ -233,7 +233,7 @@ const Scheduler = () => {
                 required
                 rows={5}
                 placeholder="What would you like to share today?"
-                className="w-full px-4 py-3 bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)] rounded-xl text-[var(--ds-text-primary)] text-sm placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)] transition-colors resize-none"
+                className="w-full px-4 py-3 bg-[var(--ds-bg-stone-soft)] border border-[var(--ds-border-subtle)] rounded-xl text-[var(--ds-text-primary)] text-sm placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)] transition-colors resize-none"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
@@ -475,7 +475,7 @@ const Scheduler = () => {
                       <span className="text-xs text-[var(--ds-text-muted)] tabular-nums">
                         {new Date(post.updatedAt).toLocaleString()}
                       </span>
-                      <Badge variant={post.status === "failed" ? "accent" : "success"}>
+                      <Badge variant={post.status === "failed" ? "error" : "success"}>
                         {post.status === "failed" ? "Failed" : "Published"}
                       </Badge>
                     </div>
@@ -484,7 +484,7 @@ const Scheduler = () => {
                     {post.content}
                   </p>
                   {post.status === "failed" && post.errorMessage && (
-                    <p className="mt-1.5 text-xs text-[var(--ds-accent)] line-clamp-2">
+                    <p className="mt-1.5 text-xs text-[var(--ds-error)] line-clamp-2">
                       {post.errorMessage}
                     </p>
                   )}

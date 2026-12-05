@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import logo from "../assets/logo.png";
 
 const FOOTER_COLUMNS = [
   {
@@ -31,20 +30,19 @@ const FOOTER_COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[var(--ds-bg-surface)] border-t border-[var(--ds-border-subtle)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+    <footer className="bg-white border-t border-[#1D2124]/10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12 mb-12">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link
               to="/"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex items-center gap-2.5 mb-4 text-[var(--ds-text-primary)] hover:opacity-90 transition-opacity"
+              className="inline-block font-display font-bold text-xl tracking-[-0.03em] text-[#1D2124] hover:opacity-80 transition-opacity mb-3"
             >
-              <img src={logo} alt="Be Social logo" className="size-6 rounded-md object-contain" />
-              <span className="font-display font-bold text-lg tracking-tight">Be Social</span>
+              BeSocial.
             </Link>
-            <p className="text-sm text-[var(--ds-text-secondary)] leading-relaxed max-w-xs">
+            <p className="text-sm text-[#6F6F6F] leading-relaxed max-w-xs">
               The AI-powered social media workspace that helps creators and teams publish
               consistently with less effort.
             </p>
@@ -53,7 +51,7 @@ export default function Footer() {
           {/* Link columns */}
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ds-text-muted)] mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6F6F6F] mb-4">
                 {column.title}
               </h3>
               <ul className="space-y-2.5">
@@ -62,14 +60,14 @@ export default function Footer() {
                     {"to" in item && item.to ? (
                       <Link
                         to={item.to}
-                        className="text-sm text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] transition-colors"
+                        className="text-sm text-[#545652] hover:text-[#1D2124] transition-colors"
                       >
                         {item.label}
                       </Link>
                     ) : (
                       <a
                         href={item.href}
-                        className="text-sm text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] transition-colors"
+                        className="text-sm text-[#545652] hover:text-[#1D2124] transition-colors"
                       >
                         {item.label}
                       </a>
@@ -82,26 +80,26 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-6 border-t border-[var(--ds-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-[var(--ds-text-muted)]">
-            © {new Date().getFullYear()} Be Social. All rights reserved.
+        <div className="pt-6 border-t border-[#1D2124]/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-[#6F6F6F]">
+            © {new Date().getFullYear()} BeSocial. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <a
               href="#privacy"
-              className="text-xs text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] transition-colors"
+              className="text-xs text-[#6F6F6F] hover:text-[#1D2124] transition-colors"
             >
               Privacy
             </a>
             <a
               href="#terms"
-              className="text-xs text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] transition-colors"
+              className="text-xs text-[#6F6F6F] hover:text-[#1D2124] transition-colors"
             >
               Terms
             </a>
             <Link
               to="/login"
-              className="text-xs text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] transition-colors"
+              className="text-xs text-[#6F6F6F] hover:text-[#1D2124] transition-colors"
             >
               Sign In
             </Link>

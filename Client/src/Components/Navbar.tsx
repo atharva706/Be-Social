@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, MenuIcon, MoonIcon, SunIcon, XIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/ThemeContext";
-import { buttonClasses } from "./ui/Button";
 
 const NAV_ITEMS = [
   { id: "features", label: "Features", href: "#features" },
@@ -16,7 +13,6 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const { user } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const prefersReduced = useReducedMotion();
 
   const [scrolled, setScrolled] = useState(false);
@@ -58,42 +54,28 @@ export default function Navbar() {
     <header
       className={[
         "sticky top-0 z-50 transition-all duration-200",
-        "backdrop-blur-md bg-[var(--ds-bg-glass)] border-b",
-        scrolled
-          ? "border-[var(--ds-border-subtle)] shadow-[var(--ds-shadow-sm)]"
-          : "border-transparent",
+        "bg-white/95 backdrop-blur-md",
+        scrolled ? "border-b border-[#1D2124]/10" : "border-b border-transparent",
       ].join(" ")}
     >
-      {/* Subtle top brand hairline */}
-      <div
-        aria-hidden="true"
-        className="h-[2px] w-full bg-gradient-to-r from-transparent via-[var(--ds-primary)] to-transparent opacity-80"
-      />
-
       <nav
         aria-label="Primary navigation"
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[70px] flex items-center justify-between gap-4"
       >
-        {/* Eye-catching Brand */}
+        {/* Minimal Editorial Wordmark */}
         <Link
           to="/"
           onClick={() => {
             window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
             setMobileOpen(false);
           }}
-          className="group flex items-center gap-2.5 rounded-xl py-1 pr-2 text-[var(--ds-text-primary)] transition-opacity"
+          className="font-display text-xl sm:text-[21px] font-bold tracking-[-0.03em] text-[#1D2124] hover:opacity-80 transition-opacity"
         >
-          <span className="size-9 rounded-xl bg-[var(--ds-primary-soft)] border border-[var(--ds-primary-border)] shadow-[var(--ds-shadow-sm)] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-            <img src={logo} alt="Be Social logo" className="size-5.5 object-contain" />
-          </span>
-          <span className="flex items-center gap-1.5 font-display text-xl sm:text-[22px] font-extrabold tracking-tight leading-none">
-            <span>Be</span>
-            <span className="text-[var(--ds-primary-text)]">Social</span>
-          </span>
+          BeSocial.
         </Link>
 
-        {/* Centered Desktop Nav Pill */}
-        <div className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--ds-bg-surface-muted)]/80 border border-[var(--ds-border-subtle)]">
+        {/* Centered Desktop Links */}
+        <div className="hidden md:flex items-center gap-8">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -101,10 +83,10 @@ export default function Navbar() {
                 key={item.id}
                 href={item.href}
                 className={[
-                  "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-150",
+                  "text-[13.5px] font-medium transition-colors duration-150",
                   isActive
-                    ? "bg-[var(--ds-bg-surface)] text-[var(--ds-primary-text)] shadow-[var(--ds-shadow-sm)]"
-                    : "text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]",
+                    ? "text-[#1D2124]"
+                    : "text-[#545652] hover:text-[#1D2124]",
                 ].join(" ")}
               >
                 {item.label}
@@ -113,48 +95,28 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Desktop actions */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="inline-flex items-center justify-center size-9 rounded-lg border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] transition-colors duration-150 cursor-pointer"
-          >
-            {theme === "dark" ? (
-              <SunIcon className="size-4" aria-hidden="true" />
-            ) : (
-              <MoonIcon className="size-4" aria-hidden="true" />
-            )}
-          </button>
-
+        {/* Desktop Actions */}
+        <div className="flex items-center gap-3">
           {user ? (
             <Link
               to="/dashboard"
-              className={buttonClasses({
-                variant: "primary",
-                size: "sm",
-                className: "hidden sm:inline-flex rounded-full px-4",
-              })}
+              className="hidden sm:inline-flex items-center justify-center h-9 px-5 rounded-[10px] bg-[#5448C7] hover:bg-[#463AB6] text-white text-[13px] font-medium shadow-[0_1px_2px_rgba(84,72,199,0.2)] transition-all duration-150 active:scale-[0.98]"
             >
-              Go to Dashboard
-              <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+              Dashboard
             </Link>
           ) : (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-5">
               <Link
                 to="/login"
-                className={buttonClasses({ variant: "ghost", size: "sm", className: "rounded-full px-4" })}
+                className="text-[13.5px] font-medium text-[#545652] hover:text-[#1D2124] transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 to="/signup"
-                className={buttonClasses({ variant: "primary", size: "sm", className: "rounded-full px-4" })}
+                className="inline-flex items-center justify-center h-9 px-5 rounded-[10px] bg-[#5448C7] hover:bg-[#463AB6] text-white text-[13px] font-medium shadow-[0_1px_2px_rgba(84,72,199,0.2)] transition-all duration-150 active:scale-[0.98]"
               >
                 Get Started
-                <ArrowRightIcon className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -166,7 +128,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden inline-flex items-center justify-center size-9 rounded-lg border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)] transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center size-9 rounded-[10px] border border-[#1D2124]/12 bg-[#FDFDFD] text-[#1D2124] hover:bg-[#ECEBE7] transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <XIcon className="size-4" aria-hidden="true" />
@@ -186,7 +148,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="md:hidden border-t border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)] shadow-[var(--ds-shadow-md)]"
+            className="md:hidden border-t border-[#1D2124]/10 bg-white shadow-[0_12px_30px_rgba(29,33,36,0.08)]"
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_ITEMS.map((item) => {
@@ -199,8 +161,8 @@ export default function Navbar() {
                     className={[
                       "block px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors",
                       isActive
-                        ? "text-[var(--ds-primary-text)] bg-[var(--ds-primary-soft)]"
-                        : "text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-muted)]",
+                        ? "text-[#5448C7] bg-[#5448C7]/8"
+                        : "text-[#545652] hover:text-[#1D2124] hover:bg-[#ECEBE7]/60",
                     ].join(" ")}
                   >
                     {item.label}
@@ -208,32 +170,30 @@ export default function Navbar() {
                 );
               })}
 
-              <div className="pt-3 mt-3 border-t border-[var(--ds-border-subtle)] flex flex-col gap-2">
+              <div className="pt-3 mt-3 border-t border-[#1D2124]/10 flex flex-col gap-2">
                 {user ? (
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className={buttonClasses({ variant: "primary", size: "md", className: "w-full" })}
+                    className="w-full inline-flex items-center justify-center h-10 px-5 rounded-[10px] bg-[#5448C7] hover:bg-[#463AB6] text-white text-sm font-medium transition-colors"
                   >
-                    Go to Dashboard
-                    <ArrowRightIcon className="size-4" aria-hidden="true" />
+                    Dashboard
                   </Link>
                 ) : (
                   <>
                     <Link
                       to="/login"
                       onClick={() => setMobileOpen(false)}
-                      className={buttonClasses({ variant: "secondary", size: "md", className: "w-full" })}
+                      className="w-full inline-flex items-center justify-center h-10 px-5 rounded-[10px] border border-[#1D2124]/12 bg-[#FDFDFD] text-[#1D2124] text-sm font-medium hover:bg-[#ECEBE7]/60 transition-colors"
                     >
                       Sign In
                     </Link>
                     <Link
                       to="/signup"
                       onClick={() => setMobileOpen(false)}
-                      className={buttonClasses({ variant: "primary", size: "md", className: "w-full" })}
+                      className="w-full inline-flex items-center justify-center h-10 px-5 rounded-[10px] bg-[#5448C7] hover:bg-[#463AB6] text-white text-sm font-medium transition-colors"
                     >
                       Get Started
-                      <ArrowRightIcon className="size-4" aria-hidden="true" />
                     </Link>
                   </>
                 )}

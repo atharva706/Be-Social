@@ -179,17 +179,21 @@ const AIComposer = () => {
     <div className="max-w-5xl mx-auto space-y-10 pb-12">
       {/* Prompt & Composer Section */}
       <Card padding="lg" className="space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <Badge variant="primary">
-            <SparklesIcon className="size-3.5" aria-hidden="true" />
-            Be Social AI Studio
-          </Badge>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ds-text-primary)]">
-            What should we create today?
-          </h2>
-          <p className="text-sm text-[var(--ds-text-secondary)]">
-            Describe your topic, pick a tone, and optionally generate a matching visual.
-          </p>
+        <div className="relative overflow-hidden rounded-xl home-stone-gradient border border-[var(--ds-border-subtle)] p-6 text-center">
+          <div aria-hidden="true" className="absolute inset-0 pointer-events-none home-grain-overlay" />
+          <div className="relative max-w-2xl mx-auto space-y-2">
+            <Badge variant="primary">
+              <SparklesIcon className="size-3.5" aria-hidden="true" />
+              BeSocial. AI Studio
+            </Badge>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[var(--ds-text-primary)]">
+              What should we create{" "}
+              <span className="text-[var(--ds-text-display-muted)]">today?</span>
+            </h2>
+            <p className="text-sm text-[var(--ds-text-secondary)]">
+              Describe your topic, pick a tone, and optionally generate a matching visual.
+            </p>
+          </div>
         </div>
 
         <div className="space-y-4">
@@ -199,7 +203,7 @@ const AIComposer = () => {
             </label>
             <textarea
               id="ai-prompt"
-              className="w-full p-4 sm:p-5 bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)] rounded-xl text-[var(--ds-text-primary)] text-sm placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)] transition-colors resize-none h-36"
+              className="w-full p-4 sm:p-5 bg-[var(--ds-bg-stone-soft)] border border-[var(--ds-border-subtle)] rounded-xl text-[var(--ds-text-primary)] text-sm placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary-soft)] transition-colors resize-none h-36"
               placeholder="Share your idea... (e.g., A product launch post announcing our new AI analytics dashboard)"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -217,7 +221,7 @@ const AIComposer = () => {
                     key={t}
                     aria-pressed={active}
                     onClick={() => setTone(t)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-[10px] text-xs font-medium transition-all border cursor-pointer ${
                       active
                         ? "bg-[var(--ds-primary)] border-[var(--ds-primary)] text-white shadow-[var(--ds-shadow-sm)]"
                         : "bg-[var(--ds-bg-surface)] border-[var(--ds-border-subtle)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-border-strong)] hover:text-[var(--ds-text-primary)]"
@@ -236,7 +240,7 @@ const AIComposer = () => {
                 role="switch"
                 aria-checked={generateImage}
                 onClick={() => setGenereteImage(!generateImage)}
-                className="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[var(--ds-bg-surface-muted)] border border-[var(--ds-border-subtle)] text-xs font-medium text-[var(--ds-text-primary)] cursor-pointer"
+                className="inline-flex items-center gap-2.5 px-3 py-2 rounded-[10px] bg-[var(--ds-bg-stone-soft)] border border-[var(--ds-border-subtle)] text-xs font-medium text-[var(--ds-text-primary)] cursor-pointer"
               >
                 <span>AI Image</span>
                 <span

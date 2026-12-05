@@ -124,7 +124,7 @@ const Accounts = () => {
       {/* Header */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--ds-text-primary)]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--ds-text-primary)]">
             Connected Accounts
           </h2>
           <p className="mt-1 text-sm text-[var(--ds-text-secondary)]">
