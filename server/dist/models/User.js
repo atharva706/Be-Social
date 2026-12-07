@@ -22,6 +22,7 @@ const userSchema = new Schema({
     },
     zernioProfileId: {
         type: String,
+        index: true,
     },
     isEmailVerified: {
         type: Boolean,
