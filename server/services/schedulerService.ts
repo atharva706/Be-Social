@@ -4,6 +4,7 @@ import { Account } from "../models/Account.js";
 import { Post } from "../models/Post.js";
 import getZernio from "../config/Zernio.js";
 import { ActivityLog } from "../models/ActivityLog.js";
+import { ensureUserAccountIsolation } from "./zernioProfileService.js";
 
 export interface SchedulerRunResult {
     evaluated: number;
@@ -24,6 +25,7 @@ export const findConnectedZernioAccounts = async (
     userId: string | Types.ObjectId,
     platforms: string[]
 ): Promise<ConnectedZernioAccount[]> => {
+    await ensureUserAccountIsolation(userId);
     const accounts = await Account.find({
         user: userId,
         platform: { $in: platforms as any },

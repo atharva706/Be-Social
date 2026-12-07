@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
 const accountSchema = new mongoose.Schema({
-    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     platform: { type: String, enum: ['twitter', 'linkedin', 'facebook', 'instagram', 'facebook_page', 'linkedin_page', "instagram_business"], required: true },
     handle: { type: String, required: true },
-    zernioAccountId: { type: String },
+    zernioAccountId: { type: String, index: true },
+    zernioProfileId: { type: String, index: true },
     accessToken: { type: String },
     refreshToken: { type: String },
     takenExpiresAt: { type: Date },

@@ -2,12 +2,14 @@ import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import { Account } from '../models/Account.js'
 import getZernio from "../config/Zernio.js";
+import { ensureUserAccountIsolation } from "../services/zernioProfileService.js";
 
 // get all accounts
 // GET /api/accounts 
 
 export const getAccounts = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
+        await ensureUserAccountIsolation(req.user._id);
         const accounts = await Account.find({ user: req.user._id })
         res.json(accounts)
     } catch (error: any) {

@@ -3,9 +3,11 @@ import { Account } from "../models/Account.js";
 import { Post } from "../models/Post.js";
 import getZernio from "../config/Zernio.js";
 import { ActivityLog } from "../models/ActivityLog.js";
+import { ensureUserAccountIsolation } from "./zernioProfileService.js";
 const STALE_PUBLISHING_MS = 2 * 60 * 1000;
 const inFlightUserSyncs = new Map();
 export const findConnectedZernioAccounts = async (userId, platforms) => {
+    await ensureUserAccountIsolation(userId);
     const accounts = await Account.find({
         user: userId,
         platform: { $in: platforms },

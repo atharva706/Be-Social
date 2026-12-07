@@ -1,134 +1,68 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import getZernio from "../config/Zernio.js";
-import { User } from "../models/User.js";
-import { Account } from "../models/Account.js";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import { getPrimaryClientUrl } from "../utils/authUtils.js";
-
-// Helper to ensure user has a Zernio Profile
-const getOrCreateZernioProfile = async (user: any): Promise<string> => {
-    try {
-        const zernio = getZernio();
-        const result = await zernio.profiles.listProfiles();
-        const data = result.data as any;
-        const profiles: any[] = Array.isArray(data) ? data : data?.profiles || data?.data || [];
-
-        if (profiles.length > 0) {
-            const pid = profiles[0]._id || profiles[0].id
-            await User.findByIdAndUpdate(user._id, { zernioProfileId: pid })
-            return pid;
-        }
-
-        const createResult = await zernio.profiles.createProfile({
-            body: { name: `${user.name || user.email}'s workspace` } as any
-        })
-
-        const craeted = (createResult.data as any)?.profile || createResult.data;
-        const pid = craeted?._id || craeted?.id
-
-        if (!pid) {
-            throw new Error("Failed to create Zernio profile -no ID returned")
-        }
-
-        await User.findByIdAndUpdate(user._id, { zernioProfileId: pid });
-        return pid;
-    } catch (error: any) {
-        console.error("getOrCreateZernioProfile Error:", error?.message || error)
-        throw error;
-    }
-}
+import {
+    ensureUserZernioProfile,
+    SUPPORTED_OAUTH_PLATFORMS,
+    syncUserZernioAccounts,
+} from "../services/zernioProfileService.js";
 
 // Generate OAuth authorization URL
-// GET /api/auth/:platform
+// GET /api/oauth/:platform/url
 
 export const generateAuthUrl = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        console.log("ZERNIO_API_KEY at runtime:", process.env.ZERNIO_API_KEY ? `${process.env.ZERNIO_API_KEY.slice(0, 10)}...` : "MISSING");
-        const { platform } = req.params;
-        const profileId = await getOrCreateZernioProfile(req.user);
+        const rawPlatform = String(req.params.platform || "").toLowerCase().trim();
+        if (!SUPPORTED_OAUTH_PLATFORMS.includes(rawPlatform as any)) {
+            res.status(400).json({ message: `Unsupported platform: ${rawPlatform}` });
+            return;
+        }
+
+        const profileId = await ensureUserZernioProfile(req.user, {
+            verifyOnZernio: true,
+        });
 
         const origin = (req.headers.origin || getPrimaryClientUrl()).replace(/\/+$/, "");
         const redirectUrl = `${origin}/accounts`;
 
         const zernio = getZernio();
         const result = await zernio.connect.getConnectUrl({
-            path: { platform: platform as any },
+            path: { platform: rawPlatform as any },
             query: {
                 profileId,
-                redirectUrl: redirectUrl
-            }
-        })
+                redirectUrl: redirectUrl,
+            },
+        });
 
-        const data = result.data as any
-        console.log("getConnectUrl response: ", JSON.stringify(data, null, 2))
-
-        const authUrl = data.authUrl;
-
-        if (!authUrl) {
-            throw new Error(`Zernio returned no authUrl. Full response: ${JSON.stringify(data)}`)
+        if ((result as any)?.error) {
+            const errObj = (result as any).error;
+            throw new Error(
+                errObj?.error || errObj?.message || "Failed to generate OAuth URL"
+            );
         }
 
-        res.json({ url: authUrl })
+        const data = result.data as any;
+        const authUrl = data?.authUrl;
 
+        if (!authUrl) {
+            throw new Error(`Zernio returned no authUrl. Full response: ${JSON.stringify(data)}`);
+        }
 
+        res.json({ url: authUrl });
     } catch (error: any) {
-        res.status(500).json({ message: error?.message || "Server error" })
+        res.status(500).json({ message: error?.message || "Server error" });
     }
-}
+};
 
-
-// sync connected accounts from zernio into MongoDB
-// GET /api/auth/sync
+// Sync connected accounts from Zernio into MongoDB
+// GET /api/oauth/sync
 
 export const syncAccounts = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const profileId = await getOrCreateZernioProfile(req.user)
-        const zernio = getZernio();
-        const result = await zernio.accounts.listAccounts({
-            query: { profileId } as any
-        })
-
-        const data = result.data as any;
-        const zernioAccounts: any[] = data?.accounts || (Array.isArray(data) ? data : []);
-        const supportedPlatform = ['twitter', 'facebook', 'linkedin', 'instagram']
-
-        const syncedAccounts = [];
-
-        for (const zAccount of zernioAccounts) {
-            const zid = zAccount._id || zAccount.id
-
-            if (!zid) {
-                console.warn("Skipping account with no ID", zAccount);
-                continue;
-            }
-
-            const rawPlatform = (zAccount.platform || zAccount.type || "").toLowerCase();
-            const normalizedPlatform = supportedPlatform.find((p) => rawPlatform.includes(p))
-
-            if (!normalizedPlatform) {
-                console.log(`Skiping unsupported platform: "${rawPlatform}"`)
-                continue;
-            }
-
-            const account = await Account.findOneAndUpdate(
-                { zernioAccountId: zid },
-                {
-                    user: req.user._id,
-                    platform: normalizedPlatform,
-                    handle: zAccount.username || zAccount.name || zAccount.handle || "Unknown",
-                    zernioAccountId: zid,
-                    status: "connected",
-                    avatarUrl: zAccount.avatarUrl || zAccount.picture || zAccount.profile_image_url,
-
-                },
-                { upsert: true, returnDocument: 'after' }
-            )
-            syncedAccounts.push(account)
-        }
-
-        res.json(syncedAccounts)
-
+        const syncedAccounts = await syncUserZernioAccounts(req.user);
+        res.json(syncedAccounts);
     } catch (error: any) {
-        res.status(500).json({ message: error?.message || "Server error" })
+        res.status(500).json({ message: error?.message || "Server error" });
     }
-}
+};
