@@ -2,7 +2,7 @@
 
 **🤖 AI-Powered Social Media Automation & Scheduling Platform**
 
-Be Social is a full-stack TypeScript web application that lets creators and teams connect social media accounts, generate posts and visuals with AI, and schedule or publish content across multiple platforms from one workspace.
+B-Social is a full-stack TypeScript web application that lets creators and teams connect social media accounts, generate posts and visuals with AI, and schedule or publish content across multiple platforms from one workspace.
 
 ---
 

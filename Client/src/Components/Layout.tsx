@@ -30,7 +30,7 @@ const Layout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const meta = PAGE_TITLES[location.pathname] || {
-    title: "BeSocial.",
+    title: "Be Social.",
     subtitle: "Manage and automate your social presence",
   };
 

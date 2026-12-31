@@ -56,9 +56,9 @@ export default function AuthLayout({
             <div className="flex flex-col items-center mb-7 text-center">
               <Link
                 to="/"
-                className="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--ds-text-primary)] hover:opacity-80 transition-opacity mb-3"
+                className="font-display text-2xl font-bold tracking-[-0.025em] text-[var(--ds-text-primary)] hover:opacity-85 transition-opacity mb-3"
               >
-                BeSocial.
+                Be Social<span className="text-[var(--ds-primary)]">.</span>
               </Link>
 
               <h1 className="font-display text-xl font-bold tracking-[-0.025em] text-[var(--ds-text-primary)]">

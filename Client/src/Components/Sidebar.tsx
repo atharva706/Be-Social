@@ -36,7 +36,7 @@ const Sidebar = ({
   return (
     <aside
       aria-label="Workspace navigation"
-      className={`fixed inset-y-0 left-0 z-50 w-64 bg-[var(--ds-bg-stone-soft)] border-r border-[var(--ds-border-subtle)] flex flex-col h-full transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-50 w-64 bg-[var(--ds-bg-canvas)] border-r border-[var(--ds-border-subtle)] flex flex-col h-full transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
@@ -45,9 +45,9 @@ const Sidebar = ({
         <Link
           to="/"
           onClick={() => setIsOpen(false)}
-          className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--ds-text-primary)] hover:opacity-80 transition-opacity"
+          className="font-display text-xl font-bold tracking-[-0.025em] text-[var(--ds-text-primary)] hover:opacity-85 transition-opacity"
         >
-          BeSocial.
+          Be Social<span className="text-[var(--ds-primary)]">.</span>
         </Link>
 
         <button
@@ -78,9 +78,9 @@ const Sidebar = ({
               to={item.path}
               end={item.path === "/dashboard"}
               onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-[13.5px] font-medium transition-all duration-150 border ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-[13.5px] font-medium transition-all duration-150 border ${
                 isActive
-                  ? "bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] border-[var(--ds-border-subtle)] shadow-[var(--ds-shadow-sm)]"
+                  ? "bg-[var(--ds-primary-soft)] text-[var(--ds-primary-text)] border-[var(--ds-primary-border)]"
                   : "text-[var(--ds-text-secondary)] hover:bg-[var(--ds-bg-surface-muted)] border-transparent hover:text-[var(--ds-text-primary)]"
               }`}
             >

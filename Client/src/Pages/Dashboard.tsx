@@ -174,10 +174,19 @@ function Dashboard() {
                 </div>
               </Card>
             ))
-          : statCards.map((card) => (
+          : statCards.map((card, idx) => (
               <Card key={card.label} interactive className="flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between">
-                  <div className="size-10 rounded-[10px] bg-[var(--ds-bg-surface-muted)] text-[var(--ds-primary-text)] flex items-center justify-center">
+                  <div
+                    className={[
+                      "size-10 rounded-[10px] flex items-center justify-center",
+                      idx === 0
+                        ? "bg-[#EFF6FF] text-[#2575FC] dark:bg-blue-500/15 dark:text-blue-400"
+                        : idx === 1
+                        ? "bg-[#D1FAE5] text-[#059669] dark:bg-emerald-500/15 dark:text-emerald-400"
+                        : "bg-[#FEF3C7] text-[#D97706] dark:bg-amber-500/15 dark:text-amber-400",
+                    ].join(" ")}
+                  >
                     <card.icon className="size-5" aria-hidden="true" />
                   </div>
                   <Badge variant="neutral">
