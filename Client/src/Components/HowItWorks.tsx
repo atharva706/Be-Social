@@ -29,19 +29,17 @@ export default function HowItWorks() {
   return (
     <section id="how-it-works" className="py-6 sm:py-8 bg-white">
       <div className="px-2.5 sm:px-4 lg:px-6">
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-[22px] home-stone-gradient py-16 sm:py-22">
-          <div aria-hidden="true" className="absolute inset-0 pointer-events-none home-grain-overlay" />
-
+        <div className="relative overflow-hidden rounded-2xl home-portal-navy py-16 sm:py-22 shadow-[0_16px_42px_rgba(6,32,75,0.2)]">
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="max-w-2xl mb-12">
-              <p className="text-[13px] font-medium text-[#5448C7] tracking-[-0.01em] mb-3">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full home-portal-pill text-[11px] font-semibold uppercase tracking-[0.06em] text-white mb-4 shadow-[0_2px_10px_rgba(37,117,252,0.35)]">
                 How it works
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1]">
-                <span className="text-[#1D2124]">From idea to published </span>
-                <span className="text-[#60615B]">in three steps.</span>
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12]">
+                <span className="text-white">From idea to published </span>
+                <span className="text-[#60A5FA]">in three steps.</span>
               </h2>
-              <p className="mt-4 text-[15px] sm:text-base text-[#6F6F6F] leading-relaxed">
+              <p className="mt-4 text-[15px] sm:text-base text-[#CBD5E1] leading-relaxed">
                 A streamlined workflow designed to cut hours of manual formatting and posting every week.
               </p>
             </Reveal>
@@ -49,19 +47,19 @@ export default function HowItWorks() {
             <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {STEPS.map((item) => (
                 <StaggerItem key={item.step}>
-                  <div className="h-full rounded-xl p-6 bg-[#FDFDFD] border border-[#1D2124]/10 shadow-[0_2px_10px_rgba(29,33,36,0.04)] flex flex-col">
+                  <div className="h-full rounded-xl p-6 bg-white border border-white/15 shadow-[0_12px_28px_rgba(3,12,30,0.28)] flex flex-col">
                     <div className="flex items-center justify-between mb-6">
-                      <div className="size-10 rounded-[10px] bg-[#ECEBE7] border border-[#1D2124]/8 text-[#5448C7] flex items-center justify-center">
+                      <div className="size-10 rounded-[10px] bg-[#EFF6FF] border border-[#DBEAFE] text-[#2575FC] flex items-center justify-center">
                         <item.icon className="size-5" aria-hidden="true" />
                       </div>
-                      <span className="text-[11px] font-semibold tracking-widest text-[#6F6F6F] tabular-nums">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[11px] font-semibold tracking-wider text-[#1D68F5] tabular-nums">
                         STEP {item.step}
                       </span>
                     </div>
-                    <h3 className="font-display text-lg font-semibold text-[#1D2124] tracking-[-0.02em]">
+                    <h3 className="font-display text-lg font-semibold text-[#0F172A] tracking-[-0.015em]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#6F6F6F] leading-relaxed">
+                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">
                       {item.description}
                     </p>
                   </div>

@@ -8,14 +8,17 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "besocial-theme";
+const STORAGE_KEY = "b-social-theme";
+const LEGACY_STORAGE_KEY = "besocial-theme";
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const stored =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (stored === "light" || stored === "dark") {
       return stored;
     }

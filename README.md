@@ -1,8 +1,8 @@
-# Be Social
+# B-Social
 
 **AI-Powered Social Media Automation & Scheduling Platform**
 
-Be Social is a full-stack TypeScript web application that lets creators and teams connect social media accounts, generate posts and visuals with AI, and schedule or publish content across multiple platforms from one workspace.
+B-Social is a full-stack TypeScript web application that lets creators and teams connect social media accounts, generate posts and visuals with AI, and schedule or publish content across multiple platforms from one workspace.
 
 ---
 
@@ -50,7 +50,7 @@ Be Social is a full-stack TypeScript web application that lets creators and team
 
 ### Dashboard & Theme Support (`/dashboard`)
 - **Workspace Overview**: Real-time counts for Scheduled Posts, Published Posts, and Connected Accounts, plus a recent `POST_PUBLISHED` activity feed.
-- **Light & Dark Mode**: Persistent theme switching stored in `localStorage` (`besocial-theme`) with system color-scheme detection.
+- **Light & Dark Mode**: Persistent theme switching stored in `localStorage` (`b-social-theme`) with system color-scheme detection.
 
 ---
 
@@ -184,7 +184,7 @@ npm run dev
 | `EMAIL_PORT` | No | SMTP port (defaults to `587`; uses TLS when `465`) |
 | `EMAIL_USER` | Yes | SMTP username / sender email |
 | `EMAIL_PASSWORD` | Yes | SMTP password or app password |
-| `EMAIL_FROM` | No | Custom `From` header (defaults to `"Scheduler" <EMAIL_USER>`) |
+| `EMAIL_FROM` | No | Custom `From` header (defaults to `"B-Social" <EMAIL_USER>`) |
 | `ZERNIO_API_KEY` | Yes | API key for Zernio social OAuth and publishing |
 | `GEMINI_API_KEY` | Yes | Google Gemini API key for AI content generation |
 | `CLOUDFLARE_ACCOUNT_ID` | No | Cloudflare account ID for primary AI image generation |

@@ -55,33 +55,33 @@ export default function Pricing() {
   return (
     <section
       id="pricing"
-      className="py-20 sm:py-24 bg-[#F4F3F0] border-t border-[#1D2124]/10"
+      className="py-20 sm:py-24 bg-[#F8FAFC] border-t border-[#E2E8F0]"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
-            <p className="text-[13px] font-medium text-[#5448C7] tracking-[-0.01em] mb-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#1D68F5] mb-3">
               Pricing
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1]">
-              <span className="text-[#1D2124]">Simple, predictable </span>
-              <span className="text-[#60615B]">pricing.</span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12]">
+              <span className="text-[#0F172A]">Simple, predictable </span>
+              <span className="text-[#2575FC]">pricing.</span>
             </h2>
-            <p className="mt-4 text-[15px] sm:text-base text-[#6F6F6F] leading-relaxed">
+            <p className="mt-4 text-[15px] sm:text-base text-[#475569] leading-relaxed">
               Start free and upgrade only when your publishing volume grows.
             </p>
           </div>
 
           {/* Billing cadence toggle */}
-          <div className="inline-flex items-center self-start gap-1 p-1 rounded-[12px] bg-[#E5E4E0] border border-[#1D2124]/10">
+          <div className="inline-flex items-center self-start gap-1 p-1 rounded-xl bg-[#E2E8F0]/75 border border-[#CBD5E1]/70">
             <button
               type="button"
               onClick={() => setAnnual(false)}
               className={[
-                "px-4 py-1.5 rounded-[9px] text-[13px] font-medium transition-all cursor-pointer",
+                "px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer",
                 !annual
-                  ? "bg-[#FDFDFD] text-[#1D2124] shadow-[0_1px_2px_rgba(29,33,36,0.06)]"
-                  : "text-[#545652] hover:text-[#1D2124]",
+                  ? "bg-white text-[#0F172A] shadow-[0_1px_3px_rgba(15,23,42,0.08)]"
+                  : "text-[#475569] hover:text-[#0F172A]",
               ].join(" ")}
             >
               Monthly
@@ -90,14 +90,14 @@ export default function Pricing() {
               type="button"
               onClick={() => setAnnual(true)}
               className={[
-                "px-4 py-1.5 rounded-[9px] text-[13px] font-medium transition-all inline-flex items-center gap-2 cursor-pointer",
+                "px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-all inline-flex items-center gap-2 cursor-pointer",
                 annual
-                  ? "bg-[#FDFDFD] text-[#1D2124] shadow-[0_1px_2px_rgba(29,33,36,0.06)]"
-                  : "text-[#545652] hover:text-[#1D2124]",
+                  ? "bg-white text-[#0F172A] shadow-[0_1px_3px_rgba(15,23,42,0.08)]"
+                  : "text-[#475569] hover:text-[#0F172A]",
               ].join(" ")}
             >
               Annual
-              <span className="text-[11px] font-semibold text-[#5448C7]">Save 20%</span>
+              <span className="text-[11px] font-semibold text-[#1D68F5]">Save 20%</span>
             </button>
           </div>
         </Reveal>
@@ -109,45 +109,45 @@ export default function Pricing() {
               <StaggerItem key={plan.name} className="flex">
                 <div
                   className={[
-                    "w-full flex flex-col justify-between rounded-xl p-7 bg-[#FDFDFD] border transition-all duration-200",
+                    "w-full flex flex-col justify-between rounded-xl p-7 bg-white border transition-all duration-200",
                     plan.featured
-                      ? "border-[#5448C7] ring-1 ring-[#5448C7] shadow-[0_14px_34px_rgba(84,72,199,0.12)]"
-                      : "border-[#1D2124]/10 shadow-[0_1px_2px_rgba(29,33,36,0.04)]",
+                      ? "border-[#2575FC] ring-1 ring-[#2575FC] shadow-[0_14px_36px_rgba(37,117,252,0.13)]"
+                      : "border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)]",
                   ].join(" ")}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display text-lg font-semibold text-[#1D2124]">
+                      <h3 className="font-display text-lg font-semibold text-[#0F172A]">
                         {plan.name}
                       </h3>
                       {plan.featured && (
-                        <span className="inline-flex items-center rounded-full bg-[#5448C7]/10 text-[#5448C7] px-2.5 py-0.5 text-[11px] font-semibold">
+                        <span className="inline-flex items-center rounded-full bg-[#EFF6FF] text-[#1D68F5] px-2.5 py-0.5 text-[11px] font-semibold">
                           Most Popular
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-2 text-sm text-[#6F6F6F] leading-relaxed">
+                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">
                       {plan.description}
                     </p>
 
                     <div className="mt-6 flex items-baseline gap-1.5">
-                      <span className="font-display text-4xl font-bold tracking-[-0.03em] text-[#1D2124] tabular-nums">
+                      <span className="font-display text-4xl font-bold tracking-[-0.03em] text-[#0F172A] tabular-nums">
                         ${price}
                       </span>
-                      <span className="text-sm text-[#6F6F6F]">
+                      <span className="text-sm text-[#64748B]">
                         {price === 0 ? "forever" : "/ month"}
                       </span>
                     </div>
 
-                    <ul className="mt-6 pt-6 border-t border-[#1D2124]/10 space-y-3">
+                    <ul className="mt-6 pt-6 border-t border-[#E2E8F0] space-y-3">
                       {plan.features.map((feat) => (
                         <li
                           key={feat}
-                          className="flex items-start gap-2.5 text-sm text-[#545652]"
+                          className="flex items-start gap-2.5 text-sm text-[#334155]"
                         >
                           <CheckIcon
-                            className="size-4 shrink-0 mt-0.5 text-[#5448C7]"
+                            className="size-4 shrink-0 mt-0.5 text-[#2575FC]"
                             aria-hidden="true"
                           />
                           <span>{feat}</span>
@@ -160,10 +160,10 @@ export default function Pricing() {
                     <Link
                       to="/signup"
                       className={[
-                        "w-full inline-flex items-center justify-center h-11 px-5 rounded-[10px] text-[13.5px] font-medium transition-all duration-150 active:scale-[0.98]",
+                        "w-full inline-flex items-center justify-center h-11 px-5 rounded-[8px] text-[13.5px] font-semibold transition-all duration-150 active:scale-[0.98]",
                         plan.featured
-                          ? "bg-[#5448C7] hover:bg-[#463AB6] text-white shadow-[0_2px_8px_rgba(84,72,199,0.22)]"
-                          : "bg-[#F4F3F0] hover:bg-[#ECEBE7] text-[#1D2124] border border-[#1D2124]/10",
+                          ? "bg-[#2575FC] hover:bg-[#1A63E0] text-white shadow-[0_4px_12px_rgba(37,117,252,0.26)]"
+                          : "bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#1D68F5] border border-[#CBD5E1] hover:border-[#2575FC]/40",
                       ].join(" ")}
                     >
                       {plan.cta}

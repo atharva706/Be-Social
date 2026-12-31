@@ -55,8 +55,17 @@ const INSIGHTS = [
 ];
 
 export default function Features() {
+  const iconTones = [
+    "bg-[#EFF6FF] text-[#2575FC]",
+    "bg-[#FEF3C7] text-[#D97706]",
+    "bg-[#FCE7F3] text-[#DB2777]",
+    "bg-[#D1FAE5] text-[#059669]",
+    "bg-[#EEF2FF] text-[#4F46E5]",
+    "bg-[#E0F2FE] text-[#0284C7]",
+  ];
+
   return (
-    <section id="features" className="py-20 sm:py-24 bg-white border-t border-[#1D2124]/10">
+    <section id="features" className="py-20 sm:py-24 bg-white border-t border-[#E2E8F0]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Key product insights strip */}
         <Reveal className="mb-16">
@@ -64,12 +73,12 @@ export default function Features() {
             {INSIGHTS.map((item) => (
               <div
                 key={item.value}
-                className="rounded-xl p-5 bg-[#F4F3F0]/80 border border-[#1D2124]/8 text-left"
+                className="rounded-xl p-5 bg-[#F8FAFC] border border-[#E2E8F0] text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
               >
-                <div className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#5448C7]">
+                <div className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#2575FC]">
                   {item.value}
                 </div>
-                <p className="mt-1.5 text-xs sm:text-sm text-[#6F6F6F] leading-snug">
+                <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-snug">
                   {item.label}
                 </p>
               </div>
@@ -78,30 +87,35 @@ export default function Features() {
         </Reveal>
 
         <Reveal className="max-w-2xl mb-12">
-          <p className="text-[13px] font-medium text-[#5448C7] tracking-[-0.01em] mb-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D68F5] mb-3">
             Features
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1]">
-            <span className="text-[#1D2124]">Everything you need </span>
-            <span className="text-[#60615B]">to stay consistent.</span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12]">
+            <span className="text-[#0F172A]">Everything you need </span>
+            <span className="text-[#2575FC]">to stay consistent.</span>
           </h2>
-          <p className="mt-4 text-[15px] sm:text-base text-[#6F6F6F] leading-relaxed">
+          <p className="mt-4 text-[15px] sm:text-base text-[#475569] leading-relaxed">
             Built for creators, founders, and lean marketing teams who want high-craft output
             without tab overload.
           </p>
         </Reveal>
 
         <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {FEATURES.map((feature) => (
+          {FEATURES.map((feature, idx) => (
             <StaggerItem key={feature.title}>
-              <div className="h-full flex flex-col rounded-xl p-6 bg-[#FDFDFD] border border-[#1D2124]/10 shadow-[0_1px_2px_rgba(29,33,36,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(29,33,36,0.07)] hover:border-[#1D2124]/18">
-                <div className="size-10 rounded-[10px] bg-[#5448C7]/10 text-[#5448C7] flex items-center justify-center mb-5">
+              <div className="h-full flex flex-col rounded-xl p-6 bg-white border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(37,117,252,0.08)] hover:border-[#2575FC]/35">
+                <div
+                  className={[
+                    "size-10 rounded-[10px] flex items-center justify-center mb-5",
+                    iconTones[idx % iconTones.length],
+                  ].join(" ")}
+                >
                   <feature.icon className="size-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-lg font-semibold text-[#1D2124] tracking-[-0.02em]">
+                <h3 className="font-display text-lg font-semibold text-[#0F172A] tracking-[-0.015em]">
                   {feature.title}
                 </h3>
-                <p className="mt-2 text-sm text-[#6F6F6F] leading-relaxed">
+                <p className="mt-2 text-sm text-[#475569] leading-relaxed">
                   {feature.description}
                 </p>
               </div>

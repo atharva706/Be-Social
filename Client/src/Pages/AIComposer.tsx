@@ -181,12 +181,12 @@ const AIComposer = () => {
       <Card padding="lg" className="space-y-6">
         <div className="relative overflow-hidden rounded-xl home-stone-gradient border border-[var(--ds-border-subtle)] p-6 text-center">
           <div aria-hidden="true" className="absolute inset-0 pointer-events-none home-grain-overlay" />
-          <div className="relative max-w-2xl mx-auto space-y-2">
-            <Badge variant="primary">
+          <div className="relative max-w-2xl mx-auto space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full home-portal-pill text-[11px] font-semibold uppercase tracking-[0.06em] text-white shadow-[0_2px_8px_rgba(37,99,235,0.24)]">
               <SparklesIcon className="size-3.5" aria-hidden="true" />
-              BeSocial. AI Studio
-            </Badge>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[var(--ds-text-primary)]">
+              Be Social AI Studio
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[var(--ds-text-primary)]">
               What should we create{" "}
               <span className="text-[var(--ds-text-display-muted)]">today?</span>
             </h2>

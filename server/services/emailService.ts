@@ -45,7 +45,7 @@ const getTransporter = (): Transporter => {
 
 const getSenderAddress = (): string => {
     const emailUser = process.env.EMAIL_USER?.trim() || "";
-    return process.env.EMAIL_FROM?.trim() || `"Scheduler" <${emailUser}>`;
+    return process.env.EMAIL_FROM?.trim() || `"B-Social" <${emailUser}>`;
 };
 
 const wrapEmailLayout = (title: string, bodyHtml: string): string => `
@@ -63,7 +63,7 @@ const wrapEmailLayout = (title: string, bodyHtml: string): string => `
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(15,23,42,0.06);">
           <tr>
             <td style="padding:28px 32px 20px;border-bottom:1px solid #f1f5f9;">
-              <span style="display:inline-block;font-size:20px;font-weight:700;color:#4f46e5;letter-spacing:-0.02em;">Scheduler</span>
+              <span style="display:inline-block;font-size:20px;font-weight:700;color:#4f46e5;letter-spacing:-0.02em;">B-Social.</span>
             </td>
           </tr>
           <tr>
@@ -99,7 +99,7 @@ export const sendVerificationOTPEmail = async (
         <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#0f172a;">Verify your email address</h1>
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#475569;">
           Hi ${safeName},<br />
-          Thanks for signing up for Scheduler. Use the 6-digit verification code below to activate your account:
+          Thanks for signing up for B-Social. Use the 6-digit verification code below to activate your account:
         </p>
         <div style="margin:24px 0;padding:18px;background-color:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;text-align:center;">
           <span style="font-size:32px;font-weight:700;letter-spacing:8px;color:#4338ca;font-family:'Courier New',Courier,monospace;">${safeOtp}</span>
@@ -113,8 +113,8 @@ export const sendVerificationOTPEmail = async (
     await transporter.sendMail({
         from: getSenderAddress(),
         to,
-        subject: "Your Scheduler verification code",
-        text: `Hi ${name || "there"}, your Scheduler verification code is ${otp}. It expires in 5 minutes.`,
+        subject: "Your B-Social verification code",
+        text: `Hi ${name || "there"}, your B-Social verification code is ${otp}. It expires in 5 minutes.`,
         html,
     });
 };
@@ -134,7 +134,7 @@ export const sendPasswordResetEmail = async (
         <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#0f172a;">Reset your password</h1>
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#475569;">
           Hi ${safeName},<br />
-          We received a request to reset the password for your Scheduler account. Click the button below to choose a new password:
+          We received a request to reset the password for your B-Social account. Click the button below to choose a new password:
         </p>
         <div style="margin:24px 0;text-align:center;">
           <a href="${safeUrl}" style="display:inline-block;padding:12px 28px;background-color:#4f46e5;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;border-radius:9999px;">
@@ -154,8 +154,8 @@ export const sendPasswordResetEmail = async (
     await transporter.sendMail({
         from: getSenderAddress(),
         to,
-        subject: "Reset your Scheduler password",
-        text: `Hi ${name || "there"}, reset your Scheduler password using this link (expires in 15 minutes): ${resetUrl}`,
+        subject: "Reset your B-Social password",
+        text: `Hi ${name || "there"}, reset your B-Social password using this link (expires in 15 minutes): ${resetUrl}`,
         html,
     });
 };
@@ -167,16 +167,16 @@ export const sendWelcomeEmail = async (to: string, name: string): Promise<void> 
     const safeDashboardUrl = escapeHtml(`${clientUrl}/login`);
 
     const html = wrapEmailLayout(
-        "Welcome to Scheduler",
+        "Welcome to B-Social",
         `
-        <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#0f172a;">Welcome to Scheduler!</h1>
+        <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#0f172a;">Welcome to B-Social!</h1>
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#475569;">
           Hi ${safeName},<br />
           Your email has been verified and your account is now active. You can now sign in to connect your social accounts, schedule posts, and generate AI content.
         </p>
         <div style="margin:24px 0;text-align:center;">
           <a href="${safeDashboardUrl}" style="display:inline-block;padding:12px 28px;background-color:#4f46e5;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;border-radius:9999px;">
-            Sign In to Scheduler
+            Sign In to B-Social
           </a>
         </div>
         `
@@ -185,8 +185,8 @@ export const sendWelcomeEmail = async (to: string, name: string): Promise<void> 
     await transporter.sendMail({
         from: getSenderAddress(),
         to,
-        subject: "Welcome to Scheduler — your email is verified",
-        text: `Hi ${name || "there"}, your email is verified and your Scheduler account is ready. Sign in at ${clientUrl}/login`,
+        subject: "Welcome to B-Social — your email is verified",
+        text: `Hi ${name || "there"}, your email is verified and your B-Social account is ready. Sign in at ${clientUrl}/login`,
         html,
     });
 };
